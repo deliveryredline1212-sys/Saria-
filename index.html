@@ -1268,6 +1268,27 @@
           </div>
         </div>
 
+        <!-- ATUALIZAR HK PATCH NO GITHUB -->
+        <div class="field-group" style="background: rgba(0,0,0,0.22); padding: 12px; border-radius: 10px; border: 1px solid var(--border-subtle); gap: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="field-label" style="font-weight: 600; color: #ffffff; margin: 0;">🚀 Atualizar HK Patch (Substituir no GitHub)</span>
+            <span id="lblHkPatchUploadStatus" style="font-size: 10px; color: var(--text-dim); background: rgba(255, 255, 255, 0.08); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border-subtle);">Pronto</span>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <input type="text" id="txtHkPatchRepo" class="clean-input" style="flex: 1; font-size: 11px;" placeholder="Repositório (ex: seu-user/seu-repo)" oninput="saveHkPatchGithubConfig()">
+            <input type="password" id="txtHkPatchToken" class="clean-input" style="flex: 1; font-size: 11px;" placeholder="Token GitHub (PAT)" oninput="saveHkPatchGithubConfig()">
+          </div>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button type="button" class="btn-clean primary" style="flex: 1; justify-content: center; font-size: 11.5px; gap: 6px;" onclick="triggerUploadHkPatchIndex()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload do index.html
+            </button>
+            <button type="button" class="btn-clean" style="font-size: 11.5px;" onclick="uploadCurrentRunningHkPatch()" title="Enviar o código atual em execução como index.html">
+              Enviar Versão Atual
+            </button>
+          </div>
+        </div>
+
         <!-- SOUND MANAGER & SETTINGS SECTION -->
         <div class="field-group" style="background: rgba(0,0,0,0.18); padding: 12px; border-radius: 10px; border: 1px solid var(--border-subtle); gap: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -1414,6 +1435,7 @@
   <input type="file" id="wallpaperFileInput" accept="image/*">
   <input type="file" id="petFileInput" accept="image/*,video/*">
   <input type="file" id="sariaMemoryFileInput" accept=".json,.txt">
+  <input type="file" id="hkPatchFileInput" accept=".html,.htm">
 
   <script>
     let fileHandle = null;
@@ -2114,11 +2136,8 @@
         autoWriteSariaMemoryHandle();
       }
 
-      // Auto-sincronização com o GitHub se o token estiver configurado
-      const token = localStorage.getItem('hk_saria_github_token');
-      if (token && token.trim().length > 10) {
-        debouncedGithubSync();
-      }
+      // Salva automaticamente no GitHub a cada interação conforme combinado! 🐙✨
+      syncSariaToGithub(true);
     }
 
     function getSariaMemoryPayloadString() {
@@ -3629,6 +3648,16 @@ PARTE 3: O comando cirúrgico exato para corrigir essa falha.`;
       if (keyInput) keyInput.value = localStorage.getItem('hk_gemini_api_key') || '';
       const groqInput = document.getElementById('txtGroqApiKey');
       if (groqInput) groqInput.value = localStorage.getItem('hk_groq_api_key') || '';
+      
+      const patchRepoInput = document.getElementById('txtHkPatchRepo');
+      const patchTokenInput = document.getElementById('txtHkPatchToken');
+      if (patchRepoInput) {
+        patchRepoInput.value = localStorage.getItem('hk_patch_github_repo') || localStorage.getItem('hk_saria_github_repo') || '';
+      }
+      if (patchTokenInput) {
+        patchTokenInput.value = localStorage.getItem('hk_patch_github_token') || localStorage.getItem('hk_saria_github_token') || '';
+      }
+
       renderBackupsList();
       updateGoogleLoginUI();
       modal.classList.add('active');
@@ -3726,6 +3755,130 @@ PARTE 3: O comando cirúrgico exato para corrigir essa falha.`;
       localStorage.setItem('hk_groq_api_key', key);
       log("Chave de API Groq salva com sucesso!", "success");
     }
+
+    function saveHkPatchGithubConfig() {
+      const repoInp = document.getElementById('txtHkPatchRepo');
+      const tokenInp = document.getElementById('txtHkPatchToken');
+      if (repoInp) localStorage.setItem('hk_patch_github_repo', repoInp.value.trim());
+      if (tokenInp) localStorage.setItem('hk_patch_github_token', tokenInp.value.trim());
+    }
+
+    function triggerUploadHkPatchIndex() {
+      const fileInput = document.getElementById('hkPatchFileInput');
+      if (fileInput) fileInput.click();
+    }
+
+    async function uploadCurrentRunningHkPatch() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      await uploadIndexToGithub(fullHtml, 'Versão Atual em Execução');
+    }
+
+    async function uploadIndexToGithub(content, originLabel = 'index.html') {
+      const repoInp = document.getElementById('txtHkPatchRepo');
+      const tokenInp = document.getElementById('txtHkPatchToken');
+      const statusLbl = document.getElementById('lblHkPatchUploadStatus');
+
+      const repo = (repoInp?.value.trim()) || localStorage.getItem('hk_patch_github_repo') || localStorage.getItem('hk_saria_github_repo') || '';
+      const token = (tokenInp?.value.trim()) || localStorage.getItem('hk_patch_github_token') || localStorage.getItem('hk_saria_github_token') || '';
+
+      if (repoInp && repo) repoInp.value = repo;
+      if (tokenInp && token) tokenInp.value = token;
+
+      if (!repo || !token) {
+        alert("Por favor, preencha o Repositório (ex: seu-usuario/seu-repo) e o Token GitHub (PAT).");
+        if (statusLbl) {
+          statusLbl.innerText = '🔴 Faltam dados';
+          statusLbl.style.color = '#f87171';
+        }
+        return;
+      }
+
+      localStorage.setItem('hk_patch_github_repo', repo);
+      localStorage.setItem('hk_patch_github_token', token);
+
+      if (statusLbl) {
+        statusLbl.innerText = '⏳ Enviando index.html...';
+        statusLbl.style.color = '#ffffff';
+      }
+      log(`[GitHub Upload] Iniciando substituição do index.html em ${repo}...`, 'text');
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/index.html`;
+
+        let currentSha = null;
+        try {
+          const checkRes = await fetch(apiUrl, {
+            headers: {
+              'Authorization': `token ${token}`,
+              'Accept': 'application/vnd.github.v3+json'
+            }
+          });
+          if (checkRes.ok) {
+            const fileMeta = await checkRes.json();
+            currentSha = fileMeta.sha;
+          }
+        } catch (e) {}
+
+        const base64Content = btoa(unescape(encodeURIComponent(content)));
+        const payload = {
+          message: `Atualizar HK Patch index.html [${new Date().toLocaleTimeString()}]`,
+          content: base64Content
+        };
+        if (currentSha) {
+          payload.sha = currentSha;
+        }
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (putRes.ok) {
+          if (statusLbl) {
+            statusLbl.innerText = '🟢 index.html Atualizado!';
+            statusLbl.style.color = '#4ade80';
+          }
+          log(`[GitHub Upload] index.html atualizado e substituído no repositório ${repo} com sucesso!`, 'success');
+          if (typeof playProcessCompleteSound === 'function') playProcessCompleteSound();
+          if (typeof sariaAnnounceUpdate === 'function') {
+            sariaAnnounceUpdate('custom', 'index.html do HK Patch foi enviado e substituído com sucesso no GitHub! 🚀');
+          }
+          alert("HK Patch (index.html) atualizado e substituído com sucesso no GitHub!");
+        } else {
+          const errData = await putRes.json().catch(() => ({}));
+          const errMsg = errData.message || putRes.statusText;
+          if (statusLbl) {
+            statusLbl.innerText = '🔴 Falha no envio';
+            statusLbl.style.color = '#f87171';
+          }
+          log(`[GitHub Upload Erro] Falha ao enviar para o GitHub: ${errMsg}`, 'err');
+          alert(`Erro ao enviar para o GitHub: ${errMsg}`);
+        }
+      } catch (err) {
+        if (statusLbl) {
+          statusLbl.innerText = '🔴 Erro de conexão';
+          statusLbl.style.color = '#f87171';
+        }
+        log(`[GitHub Upload Erro] ${err.message}`, 'err');
+        alert(`Erro de conexão ao enviar para o GitHub: ${err.message}`);
+      }
+    }
+
+    document.getElementById('hkPatchFileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(evt) {
+        await uploadIndexToGithub(evt.target.result, file.name);
+      };
+      reader.readAsText(file);
+      this.value = '';
+    });
 
     function updateAiProgress(percent, stepNumber, statusText) {
       const textEl = document.getElementById('aiLoadingText');
