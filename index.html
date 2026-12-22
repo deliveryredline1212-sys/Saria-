@@ -703,8 +703,11 @@
     }
 
     /* Isolated Saria Mode (#Mobile) */
-    body.isolated-saria-mode {
+    body.isolated-saria-mode,
+    body.isolated-saria-mode html {
       overflow-y: auto !important;
+      height: auto !important;
+      min-height: 100vh !important;
     }
     body.isolated-saria-mode .sub-sidebar {
       display: none !important;
@@ -715,41 +718,61 @@
     body.isolated-saria-mode .app-viewport {
       padding: 0 !important;
       gap: 0 !important;
-      height: 100vh !important;
-      overflow-y: auto !important;
-    }
-    body.isolated-saria-mode .main-canvas {
-      padding: 10px !important;
-      border-radius: 0 !important;
-      width: 100vw !important;
-      height: 100% !important;
+      height: auto !important;
       min-height: 100vh !important;
       overflow-y: auto !important;
     }
+    body.isolated-saria-mode .main-canvas {
+      padding: 12px 10px 40px !important;
+      border-radius: 0 !important;
+      width: 100vw !important;
+      height: auto !important;
+      min-height: 100vh !important;
+      overflow-y: auto !important;
+      align-items: center !important;
+    }
     body.isolated-saria-mode .views-container {
-      height: 100% !important;
+      height: auto !important;
+      width: 100% !important;
+      max-width: 480px !important;
       overflow: visible !important;
     }
     body.isolated-saria-mode #viewSaria {
       display: flex !important;
-      height: 100% !important;
-      overflow-y: auto !important;
+      height: auto !important;
+      width: 100% !important;
+      overflow: visible !important;
     }
     body.isolated-saria-mode #viewSaria > div {
       flex-direction: column !important;
       height: auto !important;
-      min-height: 100% !important;
-      overflow-y: auto !important;
+      width: 100% !important;
+      overflow: visible !important;
+      gap: 12px !important;
+      align-items: center !important;
     }
     body.isolated-saria-mode #viewSaria > div > div:first-child {
       width: 100% !important;
+      max-width: 480px !important;
       max-height: none !important;
       flex-shrink: 0 !important;
+      border-radius: 14px !important;
+      padding: 16px 14px !important;
     }
+    /* Mobile foca 100% na Saria: oculta monitor e ferramentas secundárias por padrão */
     body.isolated-saria-mode #viewSaria > div > div:last-child {
+      display: none !important;
       width: 100% !important;
-      flex: 1 !important;
-      min-height: 520px !important;
+      max-width: 480px !important;
+      flex: none !important;
+      min-height: auto !important;
+      border-radius: 14px !important;
+    }
+    body.isolated-saria-mode.show-mobile-monitor #viewSaria > div > div:last-child {
+      display: flex !important;
+    }
+    body.isolated-saria-mode #btnToggleMobileMonitor {
+      display: flex !important;
     }
     .btn-floating-full-mode {
       position: fixed;
@@ -788,6 +811,47 @@
     @keyframes slowBlink {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.3; transform: scale(0.9); }
+    }
+
+    @keyframes pulseRedSlow {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 8px rgba(248, 113, 113, 0.85);
+        border-color: rgba(248, 113, 113, 0.8);
+      }
+      50% {
+        opacity: 0.3;
+        box-shadow: 0 0 0px transparent;
+        border-color: rgba(248, 113, 113, 0.25);
+      }
+    }
+
+    .direct-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .direct-status-dot.pulse-red {
+      background: #f87171;
+      animation: pulseRedSlow 1.8s infinite ease-in-out;
+    }
+
+    .direct-status-dot.status-green {
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
+      animation: none;
+    }
+
+    #btnDirectOpen.no-code {
+      border: 1px solid rgba(248, 113, 113, 0.5);
+    }
+
+    #btnDirectOpen.has-code {
+      border: 1px solid rgba(74, 222, 128, 0.55);
     }
   </style>
   <!-- Botão Voltar ao Modo Completo (#Mobile Mode) -->
@@ -836,6 +900,12 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 12L2.5 13.5"/></svg>
           </div>
           Saria
+        </div>
+        <div class="nav-link" id="navNotepadBtn" onclick="switchNavSection('notepad')">
+          <div class="nav-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          Bloco de Notas
         </div>
         <div class="nav-link" onclick="openSaveAppModal()">
           <div class="nav-icon">
@@ -907,7 +977,10 @@
 
         <div class="top-buttons">
           <button class="btn-clean" onclick="openSaveAppModal()">+ Adicionar App</button>
-          <button class="btn-clean" onclick="openDirectFile()">Abrir Direto</button>
+          <button class="btn-clean no-code" id="btnDirectOpen" onclick="openDirectFile()">
+            <span id="directOpenIndicator" class="direct-status-dot pulse-red"></span>
+            Abrir Direto
+          </button>
           <button class="btn-clean" id="topBtnCompile" onclick="switchNavSection('compile')">Compilador</button>
         </div>
       </div>
@@ -1203,6 +1276,11 @@
                   </button>
                 </div>
               </div>
+
+              <!-- Botão para alternar painel secundário no Mobile -->
+              <button class="btn-clean" id="btnToggleMobileMonitor" style="display: none; width: 100%; justify-content: center; font-size: 11px; padding: 7px 10px; color: var(--text-dim); margin-top: 4px;" onclick="toggleMobileMonitor()">
+                Mostrar Monitor de IA & Terminal
+              </button>
             </div>
 
             <!-- Lado Direito: Log da IA e Status em Tempo Real -->
@@ -1272,6 +1350,37 @@
           </div>
         </div>
 
+        <!-- VIEW: Bloco de Notas (Windows Folder Style) -->
+        <div class="view-pane" id="viewNotepad">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <div>
+              <div style="font-size: 15px; font-weight: 600; color: #fff;">Blocos de Notas (Pastas e Arquivos)</div>
+              <div style="font-size: 11.5px; color: var(--text-dim); margin-top: 2px;">Crie, edite, organize e salve seus blocos de notas como arquivos individuais</div>
+            </div>
+            <button class="btn-clean primary" onclick="openCreateNotepadModal()">+ Novo Bloco de Notas</button>
+          </div>
+
+          <div id="notepadWorkspace" style="display: flex; gap: 14px; height: calc(100% - 50px); overflow: hidden;">
+            <!-- Grid estilo Windows Explorer -->
+            <div id="notepadFolderGrid" style="width: 320px; background: #141417; border-radius: 12px; padding: 14px; border: 1px solid var(--border-subtle); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;"></div>
+
+            <!-- Editor do Bloco de Notas Selecionado -->
+            <div style="flex: 1; background: var(--surface-card); border-radius: 12px; padding: 16px; border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 10px; overflow: hidden;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span id="activeNotepadIcon" style="font-size: 18px;">📄</span>
+                  <span id="activeNotepadTitle" style="font-size: 13.5px; font-weight: 600; color: #fff;">Nenhum arquivo selecionado</span>
+                </div>
+                <div style="display: flex; gap: 6px;">
+                  <button class="btn-clean primary" onclick="saveActiveNotepadContent()" style="font-size: 11.5px; padding: 6px 14px;">Salvar Alterações</button>
+                  <button class="btn-clean" onclick="deleteActiveNotepad()" style="font-size: 11.5px; color: #f87171; padding: 6px 10px;" title="Excluir arquivo">✕</button>
+                </div>
+              </div>
+              <textarea id="activeNotepadText" class="clean-input" style="flex: 1; resize: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; padding: 12px;" placeholder="Selecione um bloco de notas ao lado ou crie um novo para comecar a digitar..." oninput="autoSaveActiveNotepad()"></textarea>
+            </div>
+          </div>
+        </div>
+
         <!-- VIEW: Backups -->
         <div class="view-pane" id="viewBackups">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
@@ -1284,6 +1393,7 @@
           <div id="viewBackupListContainer" style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto;"></div>
         </div>
 
+      </div>
       </div>
 
     </div>
@@ -1329,6 +1439,36 @@
         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
           <button class="btn-clean" onclick="closeSaveAppModal()">Cancelar</button>
           <button class="btn-clean primary" onclick="confirmSaveAppCard()">Adicionar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Criar Novo Bloco de Notas -->
+  <div class="app-modal" id="modalCreateNotepad">
+    <div class="app-modal-card" style="max-width: 400px;">
+      <div class="modal-head">
+        <div class="modal-title">Novo Bloco de Notas</div>
+        <div class="modal-close-btn" onclick="closeCreateNotepadModal()">✕</div>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label">Nome do Arquivo</label>
+          <input type="text" id="notepadNewName" class="clean-input" placeholder="Ex: Anotações, Ideias, ToDo">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Ícone (Emoji)</label>
+          <div style="display: flex; gap: 6px;">
+            <input type="text" id="notepadNewIcon" class="clean-input" style="flex: 1;" value="📄">
+            <button type="button" class="btn-clean" onclick="document.getElementById('notepadNewIcon').value='📄'">📄</button>
+            <button type="button" class="btn-clean" onclick="document.getElementById('notepadNewIcon').value='📝'">📝</button>
+            <button type="button" class="btn-clean" onclick="document.getElementById('notepadNewIcon').value='💡'">💡</button>
+            <button type="button" class="btn-clean" onclick="document.getElementById('notepadNewIcon').value='⭐'">⭐</button>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button class="btn-clean" onclick="closeCreateNotepadModal()">Cancelar</button>
+          <button class="btn-clean primary" onclick="confirmCreateNotepad()">Criar Arquivo</button>
         </div>
       </div>
     </div>
@@ -2190,21 +2330,21 @@
       if (repoInp && localStorage.getItem('hk_saria_github_repo')) {
         repoInp.value = localStorage.getItem('hk_saria_github_repo');
       }
-
       let loadedFromFile = false;
       try {
-        const res = await fetch(`./saria_memory.json?nocache=${Date.now()}`);
-        if (res.ok) {
-          const fileData = await res.json();
-          if (fileData && Array.isArray(fileData.sariaChatHistory)) {
-            sariaChatHistory = fileData.sariaChatHistory;
-            if (fileData.sariaPersonality) sariaPersonality = fileData.sariaPersonality;
-            loadedFromFile = true;
-            sariaLog("Memória da Saria carregada com sucesso do arquivo local 'saria_memory.json' da pasta!", "success");
+        if (window.location.protocol.startsWith('http')) {
+          const res = await fetch(`./saria_memory.json?nocache=${Date.now()}`);
+          if (res.ok) {
+            const fileData = await res.json();
+            if (fileData && Array.isArray(fileData.sariaChatHistory)) {
+              sariaChatHistory = fileData.sariaChatHistory;
+              if (fileData.sariaPersonality) sariaPersonality = fileData.sariaPersonality;
+              loadedFromFile = true;
+              sariaLog("Memória da Saria carregada com sucesso do arquivo local 'saria_memory.json' da pasta!", "success");
+            }
           }
         }
       } catch (err) {}
-
       if (!loadedFromFile) {
         try {
           const rawHistory = localStorage.getItem('hk_saria_chat_history');
@@ -3514,10 +3654,9 @@ PARTE 3: O comando cirúrgico exato para corrigir essa falha.`;
           }
         }
       } catch (e) {}
-
       try {
         const target = app.fileName || app.filePath;
-        if (target && (location.protocol.startsWith('http') || location.protocol === 'file:')) {
+        if (target && location.protocol.startsWith('http')) {
           const res = await fetch(target + '?nocache=' + Date.now());
           if (res.ok) {
             return await res.text();
@@ -4919,18 +5058,294 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
       reader.readAsDataURL(file);
     });
 
+    let savedNotepads = [];
+    let currentActiveNotepadId = null;
+    let notepadGithubSyncTimer = null;
+
+    function getGithubCredentials() {
+      const repoInp = document.getElementById('sariaGithubRepo') || document.getElementById('txtHkPatchRepo');
+      const tokenInp = document.getElementById('sariaGithubToken') || document.getElementById('txtHkPatchToken');
+      const repo = (repoInp?.value.trim()) || localStorage.getItem('hk_saria_github_repo') || localStorage.getItem('hk_patch_github_repo') || 'deliveryredline1212-sys/Saria-';
+      const token = (tokenInp?.value.trim()) || localStorage.getItem('hk_saria_github_token') || localStorage.getItem('hk_patch_github_token') || '';
+      return { repo, token };
+    }
+
+    async function autoSaveFileToGithub(filePath, contentString, commitMsg) {
+      const { repo, token } = getGithubCredentials();
+      if (!token || !repo) return false;
+      try {
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
+        let sha = null;
+        try {
+          const checkRes = await fetch(apiUrl, {
+            cache: 'no-store',
+            headers: {
+              'Authorization': `token ${token}`,
+              'Accept': 'application/vnd.github.v3+json'
+            }
+          });
+          if (checkRes.ok) {
+            const fileMeta = await checkRes.json();
+            sha = fileMeta.sha;
+          }
+        } catch (e) {}
+
+        const base64Content = btoa(unescape(encodeURIComponent(contentString)));
+        const payload = {
+          message: commitMsg || `Atualizar ${filePath} [${new Date().toLocaleTimeString()}]`,
+          content: base64Content
+        };
+        if (sha) payload.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        return putRes.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function loadNotepadsFromStorage() {
+      try {
+        const raw = localStorage.getItem('hk_saved_notepads');
+        if (raw) {
+          savedNotepads = JSON.parse(raw);
+        }
+      } catch (e) {}
+
+      try {
+        const { repo } = getGithubCredentials();
+        if (repo) {
+          const ghUrl = `https://raw.githubusercontent.com/${repo}/main/notepads.json?nocache=${Date.now()}`;
+          const res = await fetch(ghUrl);
+          if (res.ok) {
+            const ghData = await res.json();
+            if (Array.isArray(ghData) && ghData.length > 0) {
+              savedNotepads = ghData;
+              localStorage.setItem('hk_saved_notepads', JSON.stringify(savedNotepads));
+              log("[GitHub] Blocos de notas carregados do arquivo notepads.json!", "success");
+            }
+          }
+        }
+      } catch (e) {}
+
+      if (!savedNotepads || savedNotepads.length === 0) {
+        savedNotepads = [
+          { id: 1, name: 'Bem-vindo', icon: '📄', content: 'Bem-vindo ao seu Bloco de Notas estilo pasta do Windows! ✨\nAqui você pode criar novos arquivos, editar e tudo é salvo automaticamente no GitHub!', updatedAt: new Date().toLocaleDateString() }
+        ];
+        saveNotepadsToStorage();
+      }
+      renderNotepadFolders();
+      if (savedNotepads.length > 0 && !currentActiveNotepadId) {
+        selectNotepad(savedNotepads[0].id);
+      }
+    }
+
+    function saveNotepadsToStorage() {
+      try {
+        localStorage.setItem('hk_saved_notepads', JSON.stringify(savedNotepads));
+      } catch (e) {}
+
+      if (notepadGithubSyncTimer) clearTimeout(notepadGithubSyncTimer);
+      notepadGithubSyncTimer = setTimeout(() => {
+        autoSaveFileToGithub('notepads.json', JSON.stringify(savedNotepads, null, 2), `Auto-save notepads.json [${new Date().toLocaleTimeString()}]`)
+          .then(ok => {
+            if (ok) {
+              log('[GitHub] Blocos de notas salvos automaticamente em notepads.json!', 'success');
+            }
+          });
+      }, 1500);
+    }
+
+    function autoSaveActiveNotepad() {
+      if (!currentActiveNotepadId) return;
+      const note = savedNotepads.find(n => n.id === currentActiveNotepadId);
+      if (!note) return;
+      const textEl = document.getElementById('activeNotepadText');
+      if (textEl) {
+        note.content = textEl.value;
+        note.updatedAt = new Date().toLocaleDateString();
+        saveNotepadsToStorage();
+      }
+    }
+
+    function renderNotepadFolders() {
+      const grid = document.getElementById('notepadFolderGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      if (savedNotepads.length === 0) {
+        grid.innerHTML = `<div style="color: var(--text-dim); font-size: 11.5px; text-align: center; padding: 20px 0;">Nenhum arquivo. Clique em + Novo Bloco de Notas.</div>`;
+        return;
+      }
+
+      const header = document.createElement('div');
+      header.style.cssText = 'display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.85); user-select: none; margin-bottom: 2px;';
+      header.innerHTML = `
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        <span>Hoje</span>
+      `;
+      grid.appendChild(header);
+
+      const itemsGrid = document.createElement('div');
+      itemsGrid.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; align-content: start;';
+
+      savedNotepads.forEach(item => {
+        const isActive = item.id === currentActiveNotepadId;
+        const folderCard = document.createElement('div');
+        folderCard.style.cssText = `background: ${isActive ? 'rgba(255, 255, 255, 0.12)' : 'transparent'}; border: 1px solid ${isActive ? 'rgba(255, 255, 255, 0.35)' : 'transparent'}; border-radius: 6px; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; text-align: center;`;
+
+        folderCard.onmouseenter = () => {
+          if (item.id !== currentActiveNotepadId) {
+            folderCard.style.background = 'rgba(255, 255, 255, 0.06)';
+            folderCard.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+          }
+        };
+        folderCard.onmouseleave = () => {
+          if (item.id !== currentActiveNotepadId) {
+            folderCard.style.background = 'transparent';
+            folderCard.style.borderColor = 'transparent';
+          }
+        };
+
+        folderCard.onclick = () => selectNotepad(item.id);
+        folderCard.innerHTML = `
+          <svg width="52" height="62" viewBox="0 0 56 66" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45)); flex-shrink: 0;">
+            <path d="M4 2C4 0.89543 4.89543 0 6 0H38L52 14V64C52 65.1046 51.1046 66 50 66H6C4.89543 66 4 65.1046 4 64V2Z" fill="#F8F9FA"/>
+            <path d="M38 0L52 14H40C38.8954 14 38 13.1046 38 12V0Z" fill="#DCE1E7"/>
+            <line x1="12" y1="20" x2="44" y2="20" stroke="#B0B8C4" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="26" x2="44" y2="26" stroke="#B0B8C4" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="32" x2="44" y2="32" stroke="#B0B8C4" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="38" x2="44" y2="38" stroke="#B0B8C4" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="44" x2="44" y2="44" stroke="#B0B8C4" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="50" x2="30" y2="50" stroke="#B0B8C4" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span style="font-size: 11px; font-weight: 500; color: #ffffff; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; max-width: 82px;" title="${item.name}">${item.name}</span>
+        `;
+        itemsGrid.appendChild(folderCard);
+      });
+
+      grid.appendChild(itemsGrid);
+    }
+
+    function selectNotepad(id) {
+      const note = savedNotepads.find(n => n.id === id);
+      if (!note) return;
+      currentActiveNotepadId = note.id;
+
+      const titleEl = document.getElementById('activeNotepadTitle');
+      const iconEl = document.getElementById('activeNotepadIcon');
+      const textEl = document.getElementById('activeNotepadText');
+
+      if (titleEl) titleEl.innerText = `${note.name}.txt`;
+      if (iconEl) iconEl.innerText = note.icon || '📄';
+      if (textEl) textEl.value = note.content || '';
+
+      renderNotepadFolders();
+    }
+
+    function openCreateNotepadModal() {
+      const modal = document.getElementById('modalCreateNotepad');
+      if (!modal) return;
+      document.getElementById('notepadNewName').value = '';
+      document.getElementById('notepadNewIcon').value = '📄';
+      modal.classList.add('active');
+    }
+
+    function closeCreateNotepadModal() {
+      const modal = document.getElementById('modalCreateNotepad');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function confirmCreateNotepad() {
+      const nameInput = document.getElementById('notepadNewName');
+      const iconInput = document.getElementById('notepadNewIcon');
+      const name = nameInput ? nameInput.value.trim() : '';
+      const icon = iconInput ? iconInput.value.trim() || '📄' : '📄';
+
+      if (!name) {
+        alert("Por favor, digite o nome do bloco de notas.");
+        return;
+      }
+
+      const newNote = {
+        id: Date.now(),
+        name: name,
+        icon: icon,
+        content: '',
+        updatedAt: new Date().toLocaleDateString()
+      };
+
+      savedNotepads.unshift(newNote);
+      saveNotepadsToStorage();
+      closeCreateNotepadModal();
+      selectNotepad(newNote.id);
+      playPopSound();
+      log(`Bloco de notas "${name}" criado com sucesso!`, 'success');
+    }
+
+    function saveActiveNotepadContent() {
+      if (!currentActiveNotepadId) return;
+      const note = savedNotepads.find(n => n.id === currentActiveNotepadId);
+      if (!note) return;
+
+      const textEl = document.getElementById('activeNotepadText');
+      if (textEl) {
+        note.content = textEl.value;
+        note.updatedAt = new Date().toLocaleDateString();
+        saveNotepadsToStorage();
+        playSubtlePopSound();
+        log(`Bloco de notas "${note.name}" salvo com sucesso!`, 'success');
+        sariaAnnounceUpdate('custom', `Salvei as alterações no bloco de notas "${note.name}"! 📝✨`);
+      }
+    }
+
+    function deleteActiveNotepad() {
+      if (!currentActiveNotepadId) return;
+      const note = savedNotepads.find(n => n.id === currentActiveNotepadId);
+      if (!note) return;
+
+      if (confirm(`Deseja realmente excluir o bloco de notas "${note.name}"?`)) {
+        savedNotepads = savedNotepads.filter(n => n.id !== currentActiveNotepadId);
+        currentActiveNotepadId = savedNotepads.length > 0 ? savedNotepads[0].id : null;
+        saveNotepadsToStorage();
+        renderNotepadFolders();
+
+        if (currentActiveNotepadId) {
+          selectNotepad(currentActiveNotepadId);
+        } else {
+          const titleEl = document.getElementById('activeNotepadTitle');
+          const iconEl = document.getElementById('activeNotepadIcon');
+          const textEl = document.getElementById('activeNotepadText');
+          if (titleEl) titleEl.innerText = 'Nenhum arquivo selecionado';
+          if (iconEl) iconEl.innerText = '📄';
+          if (textEl) textEl.value = '';
+        }
+        log(`Bloco de notas excluído.`, 'warn');
+      }
+    }
+
     function switchNavSection(name) {
       const viewHome = document.getElementById('viewHome');
       const viewCompile = document.getElementById('viewCompile');
       const viewSaria = document.getElementById('viewSaria');
+      const viewNotepad = document.getElementById('viewNotepad');
       const viewBackups = document.getElementById('viewBackups');
       const navHome = document.getElementById('navHomeBtn');
       const navCompile = document.getElementById('navCompileBtn');
       const navSaria = document.getElementById('navSariaBtn');
+      const navNotepad = document.getElementById('navNotepadBtn');
       const navBackups = document.getElementById('navBackupsBtn');
 
-      [viewHome, viewCompile, viewSaria, viewBackups].forEach(v => v && v.classList.remove('active'));
-      [navHome, navCompile, navSaria, navBackups].forEach(n => n && n.classList.remove('active'));
+      [viewHome, viewCompile, viewSaria, viewNotepad, viewBackups].forEach(v => v && v.classList.remove('active'));
+      [navHome, navCompile, navSaria, navNotepad, navBackups].forEach(n => n && n.classList.remove('active'));
 
       if (name === 'home') {
         if (viewHome) viewHome.classList.add('active');
@@ -4942,6 +5357,10 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
         if (viewSaria) viewSaria.classList.add('active');
         if (navSaria) navSaria.classList.add('active');
         sariaPromptStatus();
+      } else if (name === 'notepad') {
+        if (viewNotepad) viewNotepad.classList.add('active');
+        if (navNotepad) navNotepad.classList.add('active');
+        renderNotepadFolders();
       } else if (name === 'backups') {
         if (viewBackups) viewBackups.classList.add('active');
         if (navBackups) navBackups.classList.add('active');
@@ -5045,6 +5464,32 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
       return fallbackName ? fallbackName.replace(/\.[^/.]+$/, "").trim() : "App";
     }
 
+    function updateDirectOpenStatus() {
+      const btn = document.getElementById('btnDirectOpen');
+      const dot = document.getElementById('directOpenIndicator');
+      const hasCode = Boolean(fileContent && fileContent.trim().length > 0);
+
+      if (dot) {
+        if (hasCode) {
+          dot.className = 'direct-status-dot status-green';
+          dot.title = 'Código Carregado';
+        } else {
+          dot.className = 'direct-status-dot pulse-red';
+          dot.title = 'Sem Código Carregado';
+        }
+      }
+
+      if (btn) {
+        if (hasCode) {
+          btn.classList.add('has-code');
+          btn.classList.remove('no-code');
+        } else {
+          btn.classList.add('no-code');
+          btn.classList.remove('has-code');
+        }
+      }
+    }
+
     function updateFileInfo(name, size) {
       const siteName = extractSiteName(fileContent, name);
       const topName = document.getElementById('topActiveName');
@@ -5056,6 +5501,7 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
       const sideStatus = document.getElementById('sidebarUserStatus');
       if (sideStatus) sideStatus.innerText = 'Ativo no compilador';
       renderLoadedAppStatus();
+      updateDirectOpenStatus();
     }
 
     function renderLoadedAppStatus() {
@@ -5534,6 +5980,17 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
       await saveBackupsToStorage();
       renderBackupsList();
       log(`Backup criado: ${backupFileName}`, 'success');
+
+      // Gravação 100% automática da pasta de backups no GitHub
+      autoSaveFileToGithub(`backups/${backupFileName}`, fileContent, `Auto-backup ${backupFileName}`)
+        .then(ok => {
+          if (ok) {
+            log(`[GitHub Backup] Salvo na pasta backups/${backupFileName} com sucesso!`, 'success');
+            if (typeof sariaLog === 'function') {
+              sariaLog(`Backup salvo na pasta backups/${backupFileName} no GitHub!`, 'success');
+            }
+          }
+        });
     }
 
     async function downloadBackup(id) {
@@ -5798,9 +6255,9 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
           layer.style.background = 'linear-gradient(135deg, #4b3d70 0%, #3b2f5b 50%, #251d3b 100%)';
         }
       }
-
       loadSavedAppsFromStorage();
       refreshAllSavedApps();
+      loadNotepadsFromStorage();
       loadBackupsFromStorage();
       loadAiHistoryFromStorage();
       loadPromptHistoriesFromStorage();
@@ -5814,6 +6271,7 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
       initAnimatedGradient();
       renderMultiProcessInputs();
       initSariaReadCodePreference();
+      updateDirectOpenStatus();
       checkMobileHashMode();
       window.addEventListener('hashchange', checkMobileHashMode);
     });
@@ -5862,16 +6320,26 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
       }, 250);
     }
 
+    function toggleMobileMonitor() {
+      const isShowing = document.body.classList.toggle('show-mobile-monitor');
+      const btn = document.getElementById('btnToggleMobileMonitor');
+      if (btn) {
+        btn.innerText = isShowing ? 'Ocultar Monitor de IA (Focar Saria)' : 'Mostrar Monitor de IA & Terminal';
+      }
+    }
+
     function checkMobileHashMode() {
       const hash = window.location.hash.toLowerCase();
       const isMobileHash = hash === '#mobile' || hash === '#saria';
-      if (isMobileHash) {
+      const isMobileDevice = window.innerWidth <= 768;
+      if (isMobileHash || isMobileDevice) {
         document.body.classList.add('isolated-saria-mode');
         switchNavSection('saria');
       } else {
         document.body.classList.remove('isolated-saria-mode');
       }
     }
+    window.addEventListener('resize', checkMobileHashMode);
 
     function exitMobileMode() {
       document.body.classList.remove('isolated-saria-mode');
