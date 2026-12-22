@@ -701,10 +701,102 @@
     .pet-squish {
       animation: petSquish 0.4s ease infinite;
     }
-  </style>
-</head>
-<body>
 
+    /* Isolated Saria Mode (#Mobile) */
+    body.isolated-saria-mode {
+      overflow-y: auto !important;
+    }
+    body.isolated-saria-mode .sub-sidebar {
+      display: none !important;
+    }
+    body.isolated-saria-mode .top-actions-bar {
+      display: none !important;
+    }
+    body.isolated-saria-mode .app-viewport {
+      padding: 0 !important;
+      gap: 0 !important;
+      height: 100vh !important;
+      overflow-y: auto !important;
+    }
+    body.isolated-saria-mode .main-canvas {
+      padding: 10px !important;
+      border-radius: 0 !important;
+      width: 100vw !important;
+      height: 100% !important;
+      min-height: 100vh !important;
+      overflow-y: auto !important;
+    }
+    body.isolated-saria-mode .views-container {
+      height: 100% !important;
+      overflow: visible !important;
+    }
+    body.isolated-saria-mode #viewSaria {
+      display: flex !important;
+      height: 100% !important;
+      overflow-y: auto !important;
+    }
+    body.isolated-saria-mode #viewSaria > div {
+      flex-direction: column !important;
+      height: auto !important;
+      min-height: 100% !important;
+      overflow-y: auto !important;
+    }
+    body.isolated-saria-mode #viewSaria > div > div:first-child {
+      width: 100% !important;
+      max-height: none !important;
+      flex-shrink: 0 !important;
+    }
+    body.isolated-saria-mode #viewSaria > div > div:last-child {
+      width: 100% !important;
+      flex: 1 !important;
+      min-height: 520px !important;
+    }
+    .btn-floating-full-mode {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 999999;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(8px);
+    }
+    body.isolated-saria-mode .btn-floating-full-mode {
+      display: flex !important;
+    }
+
+    /* Permissão de Seleção e Cópia de Texto em Logs, Chat e Saria */
+    #sariaDialogBubble,
+    #sariaDialogBubble *,
+    #sariaLogContent,
+    #sariaLogContent *,
+    .log-content,
+    .log-content *,
+    #sariaReportCard,
+    #sariaReportCard *,
+    .selectable-text {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      cursor: text;
+    }
+
+    @keyframes slowBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.9); }
+    }
+  </style>
+  <!-- Botão Voltar ao Modo Completo (#Mobile Mode) -->
+  <button id="btnSwitchToFull" class="btn-clean primary btn-floating-full-mode" onclick="exitMobileMode()" title="Retornar à interface completa">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+    Completo
+  </button>
+
+  <!-- Wallpaper & Gradient Layers -->
   <div class="app-wallpaper-layer" id="appWallpaperLayer"></div>
   <div class="app-animated-gradient" id="appAnimatedGradient"></div>
 
@@ -954,6 +1046,9 @@
               <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <div style="font-size: 15px; font-weight: 600; color: #fff;">Assistente Saria 🌸</div>
                 <div style="display: flex; gap: 5px; align-items: center;">
+                  <button class="btn-icon-clean" onclick="openMobileSariaLink()" title="Copiar / Abrir Link Alternativo Isolado (#Mobile)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                  </button>
                   <button class="btn-icon-clean" onclick="backupSariaMemory()" title="Fazer Backup da Memória">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                   </button>
@@ -997,13 +1092,13 @@
                   <button class="btn-clean" style="padding: 5px; font-size: 10.5px; color: #f87171;" onclick="formatSariaMemory()">Formatar Mente</button>
                 </div>
               </div>
+
               <div style="position: relative; width: 110px; height: 110px; flex-shrink: 0;">
                 <div style="width: 110px; height: 110px; border-radius: 50%; background: var(--active-pill); overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);">
                   <img src="https://i.ibb.co/b5jg9gYC/Save-Clip.gif" alt="Saria" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
-                <div id="sariaFloatingEmoji" style="position: absolute; top: -6px; right: -6px; background: #ffffff; color: #000000; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.4); border: 2px solid var(--surface-card); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 5;">✨</div>
+                <div id="sariaReactionBadge" style="position: absolute; top: -6px; right: -4px; background: #ffffff; color: #000; font-size: 14px; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.4); transform: scale(1); transition: transform 0.2s ease; z-index: 5;">✨</div>
               </div>
-              <!-- Balão de Fala da Saria -->
               <!-- Balão de Fala da Saria com histórico navegável e tamanho expandido -->
               <div style="background: var(--input-bg); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px; width: 100%; min-height: 180px; max-height: 280px; display: flex; flex-direction: column; gap: 8px; position: relative;">
                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -1014,9 +1109,14 @@
                       <button class="btn-icon-clean" style="width: 22px; height: 22px; border-radius: 4px; font-size: 11px;" onclick="navigateSariaHistory(1)" title="Próxima Mensagem">▼</button>
                     </div>
                   </div>
-                  <span id="sariaHistoryCounter" style="font-size: 10px; color: var(--text-dim);"></span>
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span id="sariaHistoryCounter" style="font-size: 10px; color: var(--text-dim);"></span>
+                    <button class="btn-icon-clean" style="width: 24px; height: 24px; border-radius: 6px;" onclick="copySariaDialogue()" title="Copiar texto da Saria">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
+                  </div>
                 </div>
-                <div id="sariaDialogBubble" style="font-size: 12.5px; color: #ffffff; line-height: 1.5; overflow-y: auto; flex: 1; max-height: 220px; white-space: pre-wrap;">Olá! Eu sou a Saria, sua assistente de projetos. Converso com você, posso sugerir tarefas e lembro de tudo o que falamos! ✨</div>
+                <div id="sariaDialogBubble" style="font-size: 12.5px; color: #ffffff; line-height: 1.5; overflow-y: auto; flex: 1; max-height: 220px; white-space: pre-wrap; user-select: text; -webkit-user-select: text; cursor: text;">Olá! Eu sou a Saria, sua assistente de projetos. Converso com você, posso sugerir tarefas e lembro de tudo o que falamos! ✨</div>
               </div>
 
               <!-- CARD DE PERGUNTAS E TAREFAS DA SARIA (TEMA ESCURO E BRANCO) -->
@@ -1155,9 +1255,12 @@
               <div class="terminal-panel" style="flex: 1;">
                 <div class="terminal-head">
                   <span>Log Detalhado de Operações (Saria View)</span>
-                  <span style="cursor: pointer;" onclick="clearSariaLog()">Limpar</span>
+                  <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="cursor: pointer;" onclick="copySariaLog()" title="Copiar todo o Log">Copiar Log</span>
+                    <span style="cursor: pointer;" onclick="clearSariaLog()">Limpar</span>
+                  </div>
                 </div>
-                <div class="log-content" id="sariaLogContent">
+                <div class="log-content" id="sariaLogContent" style="user-select: text; -webkit-user-select: text; cursor: text;">
                   <div class="log-line">
                     <span class="log-time">[00:00:00]</span>
                     <span class="log-tag">[Saria]</span>
@@ -2227,14 +2330,70 @@
       }, 3500);
     }
 
+    function copySariaDialogue() {
+      const bubble = document.getElementById('sariaDialogBubble');
+      if (!bubble) return;
+      const text = bubble.innerText;
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          log("Texto da Saria copiado com sucesso!", "success");
+          playSubtlePopSound();
+        }).catch(() => {
+          fallbackCopyText(text);
+        });
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function copySariaLog() {
+      const logContainer = document.getElementById('sariaLogContent');
+      if (!logContainer) return;
+      const text = logContainer.innerText;
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          log("Log da Saria copiado com sucesso!", "success");
+          playSubtlePopSound();
+        }).catch(() => {
+          fallbackCopyText(text);
+        });
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-999999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        log("Texto copiado!", "success");
+        playSubtlePopSound();
+      } catch (err) {}
+      document.body.removeChild(textArea);
+    }
+
     async function syncSariaToGithub(isAuto = false) {
       const repoInput = document.getElementById('sariaGithubRepo');
       const tokenInput = document.getElementById('sariaGithubToken');
-      const repo = (repoInput?.value.trim()) || localStorage.getItem('hk_saria_github_repo') || 'deliveryredline1212-sys/Saria-';
-      const token = (tokenInput?.value.trim()) || localStorage.getItem('hk_saria_github_token') || '';
+      const repo = (repoInput?.value.trim()) || localStorage.getItem('hk_saria_github_repo') || localStorage.getItem('hk_patch_github_repo') || 'deliveryredline1212-sys/Saria-';
+      const token = (tokenInput?.value.trim()) || localStorage.getItem('hk_saria_github_token') || localStorage.getItem('hk_patch_github_token') || '';
 
-      if (token) localStorage.setItem('hk_saria_github_token', token);
-      if (repo) localStorage.setItem('hk_saria_github_repo', repo);
+      if (token) {
+        localStorage.setItem('hk_saria_github_token', token);
+        localStorage.setItem('hk_patch_github_token', token);
+      }
+      if (repo) {
+        localStorage.setItem('hk_saria_github_repo', repo);
+        localStorage.setItem('hk_patch_github_repo', repo);
+      }
 
       if (!token) {
         if (!isAuto) {
@@ -2247,9 +2406,10 @@
         const filePath = 'saria_memory.json';
         const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
 
-        // Obtém o sha atual do arquivo caso ele já exista no repositório
-        if (!sariaGithubSha) {
+        // Busca sempre o SHA mais recente para evitar conflito 409
+        try {
           const checkRes = await fetch(apiUrl, {
+            cache: 'no-store',
             headers: {
               'Authorization': `token ${token}`,
               'Accept': 'application/vnd.github.v3+json'
@@ -2259,14 +2419,13 @@
             const fileMeta = await checkRes.json();
             sariaGithubSha = fileMeta.sha;
           }
-        }
+        } catch (e) {}
 
         const jsonStr = getSariaMemoryPayloadString();
-        // Converte para base64 com suporte a UTF-8
         const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
 
         const payload = {
-          message: `Atualizar saria_memory.json [${new Date().toLocaleTimeString()}]`,
+          message: `Atualizar memórias da Saria [${new Date().toLocaleTimeString()}]`,
           content: base64Content
         };
         if (sariaGithubSha) {
@@ -2287,8 +2446,10 @@
           const putData = await putRes.json();
           sariaGithubSha = putData.content?.sha || sariaGithubSha;
           const statusLbl = document.getElementById('lblSariaFileStatus');
-          if (statusLbl) statusLbl.innerText = '🟢 No GitHub';
-          sariaLog(`Memória gravada com sucesso no GitHub (${repo}/saria_memory.json)!`, 'success');
+          if (statusLbl) {
+            statusLbl.innerText = `🟢 No GitHub (${new Date().toLocaleTimeString()})`;
+          }
+          sariaLog(`Memória sincronizada no GitHub (${repo}/saria_memory.json)!`, 'success');
           if (!isAuto) {
             sariaSetDialogue('Memória salva diretamente no repositório do GitHub com sucesso! 🐙🌸');
           }
@@ -2584,7 +2745,11 @@ Nenhum arquivo está carregado no momento. Se o usuário perguntar sobre código
         sariaLog(`Saria: ${reply}`, 'success');
         playSubtlePopSound();
 
+        // Grava automaticamente a memória atualizada no GitHub a cada conversa
+        syncSariaToGithub(true);
+
         checkAndPresentTaskProposal(reply);
+        updateSariaReactionBasedOnText(reply);
       } catch (err) {
         const fallback = getLocalSmartSariaReply(userText);
         sariaRecordMemory('assistant', fallback, 'chat');
@@ -4899,7 +5064,11 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
 
       if (!fileContent) {
         container.innerHTML = `
-          <div style="background: var(--surface-card); border: 2px dashed var(--border-subtle); border-radius: 14px; padding: 44px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;">
+          <div style="background: var(--surface-card); border: 2px dashed var(--border-subtle); border-radius: 14px; padding: 44px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; position: relative;">
+            <div style="position: absolute; top: 14px; right: 16px; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #f87171;">
+              <span style="width: 10px; height: 10px; border-radius: 50%; background: #f87171; display: inline-block; animation: slowBlink 2s infinite;"></span>
+              Sem Arquivo
+            </div>
             <div style="width: 58px; height: 58px; border-radius: 16px; background: var(--active-pill); display: flex; align-items: center; justify-content: center; font-size: 26px;">
               📂
             </div>
@@ -4920,7 +5089,11 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
       const linesCount = fileContent.split('\n').length;
 
       container.innerHTML = `
-        <div style="background: var(--surface-card); border: 1.5px solid #ffffff; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+        <div style="background: var(--surface-card); border: 1.5px solid #ffffff; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); position: relative;">
+          <div style="position: absolute; top: 14px; right: 16px; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #4ade80;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #4ade80; display: inline-block; animation: slowBlink 2s infinite;"></span>
+            Arquivo Carregado
+          </div>
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
             <div style="display: flex; align-items: center; gap: 14px;">
               <div style="width: 52px; height: 52px; border-radius: 14px; background: var(--active-pill); display: flex; align-items: center; justify-content: center; font-size: 26px;">
@@ -4945,7 +5118,6 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
               </button>
             </div>
           </div>
-
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; background: rgba(0,0,0,0.22); padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-subtle);">
             <div>
               <div style="font-size: 10.5px; color: var(--text-dim); text-transform: uppercase; font-weight: 600;">Tamanho</div>
@@ -5642,6 +5814,8 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
       initAnimatedGradient();
       renderMultiProcessInputs();
       initSariaReadCodePreference();
+      checkMobileHashMode();
+      window.addEventListener('hashchange', checkMobileHashMode);
     });
 
     function toggleSariaReadCodePreference(isChecked) {
@@ -5663,6 +5837,67 @@ DIRETRIZ DE AÇÃO: Caso o pedido faça referência a conversas, projetos ou det
           chk.checked = (saved === '1');
         }
       } catch (e) {}
+    }
+
+    function updateSariaReactionBasedOnText(text) {
+      const badge = document.getElementById('sariaReactionBadge');
+      if (!badge) return;
+      const lower = text.toLowerCase();
+      let emoji = '✨';
+      if (lower.includes('?') || lower.includes('como') || lower.includes('qual') || lower.includes('quais')) {
+        emoji = '❓';
+      } else if (lower.includes('!') || lower.includes('sucesso') || lower.includes('pronto') || lower.includes('ótimo')) {
+        emoji = '❗';
+      } else if (lower.includes('amor') || lower.includes('fofa') || lower.includes('💜') || lower.includes('🌸') || lower.includes('💖') || lower.includes('alegria')) {
+        emoji = '💖';
+      } else if (lower.includes('erro') || lower.includes('falha') || lower.includes('ops') || lower.includes('cuidado')) {
+        emoji = '⚠️';
+      } else if (lower.includes('codigo') || lower.includes('código') || lower.includes('compilar') || lower.includes('ia')) {
+        emoji = '⚡';
+      }
+      badge.innerText = emoji;
+      badge.style.transform = 'scale(1.3)';
+      setTimeout(() => {
+        badge.style.transform = 'scale(1)';
+      }, 250);
+    }
+
+    function checkMobileHashMode() {
+      const hash = window.location.hash.toLowerCase();
+      const isMobileHash = hash === '#mobile' || hash === '#saria';
+      if (isMobileHash) {
+        document.body.classList.add('isolated-saria-mode');
+        switchNavSection('saria');
+      } else {
+        document.body.classList.remove('isolated-saria-mode');
+      }
+    }
+
+    function exitMobileMode() {
+      document.body.classList.remove('isolated-saria-mode');
+      if (window.location.hash) {
+        if (window.history && window.history.pushState) {
+          window.history.pushState("", document.title, window.location.pathname + window.location.search);
+        } else {
+          window.location.hash = '';
+        }
+      }
+      switchNavSection('home');
+      log("Modo completo restaurado.", "text");
+    }
+
+    function openMobileSariaLink() {
+      const mobileUrl = 'https://deliveryredline1212-sys.github.io/Saria-/#Mobile';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(mobileUrl).then(() => {
+          log(`Link Mobile copiado: ${mobileUrl}`, 'success');
+          sariaAnnounceUpdate('custom', 'Link Mobile da Saria copiado: ' + mobileUrl + ' 📱🌸');
+        }).catch(() => {
+          window.location.hash = '#Mobile';
+        });
+      } else {
+        window.location.hash = '#Mobile';
+      }
     }
   </script>
 </body>
