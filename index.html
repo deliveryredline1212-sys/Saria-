@@ -969,14 +969,29 @@
                 </div>
               </div>
 
-              <!-- Painel Oculto de Mini Configuração de Personalidade da Saria -->
+              <!-- Painel Oculto de Mini Configuração de Personalidade e Memória em Arquivo/GitHub -->
               <div id="sariaConfigPanel" style="display: none; width: 100%; background: var(--input-bg); border-radius: 10px; padding: 10px; border: 1px solid var(--border-subtle); flex-direction: column; gap: 8px;">
                 <div style="font-size: 11px; font-weight: 600; color: #fff;">Parâmetros e Temperamento</div>
-                <textarea id="sariaPersonalityInput" class="clean-input" style="width: 100%; height: 55px; font-size: 11px; resize: none;" placeholder="Ex: Seja fofa, criativa, use emojis e lembre-se das conversas..."></textarea>
+                <textarea id="sariaPersonalityInput" class="clean-input" style="width: 100%; height: 50px; font-size: 11px; resize: none;" placeholder="Ex: Seja fofa, criativa, use emojis e lembre-se das conversas..."></textarea>
                 <div style="display: flex; gap: 6px;">
                   <button class="btn-clean primary" style="flex: 1; padding: 5px; font-size: 11px;" onclick="saveSariaPersonalitySettings()">Salvar</button>
                   <button class="btn-clean" style="padding: 5px; font-size: 11px;" onclick="toggleSariaConfigPanel()">Fechar</button>
                 </div>
+
+                <!-- Seção Salvar Memória em Arquivo na Pasta / GitHub -->
+                <div style="border-top: 1px solid var(--border-subtle); padding-top: 6px; display: flex; flex-direction: column; gap: 5px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 10.5px; font-weight: 600; color: #fff;">Memória na Pasta / GitHub</span>
+                    <span id="lblSariaFileStatus" style="font-size: 9.5px; color: #4ade80;">saria_memory.json</span>
+                  </div>
+                  <input type="text" id="sariaGithubRepo" class="clean-input" style="padding: 5px 8px; font-size: 10.5px;" placeholder="Repositório (ex: deliveryredline1212-sys/Saria-)" value="deliveryredline1212-sys/Saria-">
+                  <input type="password" id="sariaGithubToken" class="clean-input" style="padding: 5px 8px; font-size: 10.5px;" placeholder="Token GitHub (PAT) para salvar no repo">
+                  <div style="display: flex; gap: 4px;">
+                    <button class="btn-clean primary" style="flex: 1; padding: 5px; font-size: 10.5px;" onclick="syncSariaToGithub()" title="Salvar diretamente no repositório GitHub">🐙 Salvar no GitHub</button>
+                    <button class="btn-clean" style="flex: 1; padding: 5px; font-size: 10.5px;" onclick="saveSariaMemoryToFile()" title="Salvar arquivo saria_memory.json na pasta do projeto">📁 Salvar Arquivo</button>
+                  </div>
+                </div>
+
                 <div style="display: flex; gap: 6px; border-top: 1px solid var(--border-subtle); padding-top: 6px;">
                   <button class="btn-clean" style="flex: 1; padding: 5px; font-size: 10.5px;" onclick="document.getElementById('sariaMemoryFileInput').click()">Restaurar Memória</button>
                   <button class="btn-clean" style="padding: 5px; font-size: 10.5px; color: #f87171;" onclick="formatSariaMemory()">Formatar Mente</button>
@@ -2040,25 +2055,52 @@
       handleProcessCountChange(val);
     }
 
-    function loadSariaChatFromStorage() {
+    let sariaMemoryFileHandle = null;
+    let sariaGithubSha = null;
+
+    async function loadSariaChatFromStorage() {
+      const tokenInp = document.getElementById('sariaGithubToken');
+      const repoInp = document.getElementById('sariaGithubRepo');
+      if (tokenInp) tokenInp.value = localStorage.getItem('hk_saria_github_token') || '';
+      if (repoInp && localStorage.getItem('hk_saria_github_repo')) {
+        repoInp.value = localStorage.getItem('hk_saria_github_repo');
+      }
+
+      let loadedFromFile = false;
       try {
-        const rawHistory = localStorage.getItem('hk_saria_chat_history');
-        if (rawHistory) {
-          sariaChatHistory = JSON.parse(rawHistory);
-          if (sariaChatHistory.length > 0) {
-            const lastMsg = sariaChatHistory[sariaChatHistory.length - 1];
-            if (lastMsg && lastMsg.text) {
-              sariaSetDialogue(lastMsg.text);
-            }
+        const res = await fetch(`./saria_memory.json?nocache=${Date.now()}`);
+        if (res.ok) {
+          const fileData = await res.json();
+          if (fileData && Array.isArray(fileData.sariaChatHistory)) {
+            sariaChatHistory = fileData.sariaChatHistory;
+            if (fileData.sariaPersonality) sariaPersonality = fileData.sariaPersonality;
+            loadedFromFile = true;
+            sariaLog("Memória da Saria carregada com sucesso do arquivo local 'saria_memory.json' da pasta!", "success");
           }
         }
-        const rawPers = localStorage.getItem('hk_saria_personality');
-        if (rawPers) {
-          sariaPersonality = rawPers;
+      } catch (err) {}
+
+      if (!loadedFromFile) {
+        try {
+          const rawHistory = localStorage.getItem('hk_saria_chat_history');
+          if (rawHistory) {
+            sariaChatHistory = JSON.parse(rawHistory);
+          }
+          const rawPers = localStorage.getItem('hk_saria_personality');
+          if (rawPers) {
+            sariaPersonality = rawPers;
+          }
+        } catch (e) {}
+      }
+
+      if (sariaChatHistory.length > 0) {
+        const lastMsg = sariaChatHistory[sariaChatHistory.length - 1];
+        if (lastMsg && lastMsg.text) {
+          sariaSetDialogue(lastMsg.text);
         }
-        const persInput = document.getElementById('sariaPersonalityInput');
-        if (persInput) persInput.value = sariaPersonality;
-      } catch (e) {}
+      }
+      const persInput = document.getElementById('sariaPersonalityInput');
+      if (persInput) persInput.value = sariaPersonality;
     }
 
     function saveSariaChatToStorage() {
@@ -2066,9 +2108,20 @@
         localStorage.setItem('hk_saria_chat_history', JSON.stringify(sariaChatHistory));
         localStorage.setItem('hk_saria_personality', sariaPersonality);
       } catch (e) {}
+
+      // Auto-gravação direta no arquivo local vinculado caso ativo
+      if (sariaMemoryFileHandle) {
+        autoWriteSariaMemoryHandle();
+      }
+
+      // Auto-sincronização com o GitHub se o token estiver configurado
+      const token = localStorage.getItem('hk_saria_github_token');
+      if (token && token.trim().length > 10) {
+        debouncedGithubSync();
+      }
     }
 
-    function backupSariaMemory() {
+    function getSariaMemoryPayloadString() {
       const cleanHistory = sariaChatHistory.filter(item => {
         if (!item || !item.text) return false;
         const t = item.text;
@@ -2088,28 +2141,149 @@
         return true;
       });
 
-      sariaChatHistory = cleanHistory;
-      saveSariaChatToStorage();
-      sariaChatHistory = cleanHistory;
-      saveSariaChatToStorage();
-
       const memoryData = {
-        sariaChatHistory: sariaChatHistory,
+        sariaChatHistory: cleanHistory,
         sariaPersonality: sariaPersonality,
-        exportedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString()
       };
-      const jsonStr = JSON.stringify(memoryData, null, 2);
+      return JSON.stringify(memoryData, null, 2);
+    }
+
+    async function autoWriteSariaMemoryHandle() {
+      if (!sariaMemoryFileHandle) return;
+      try {
+        const jsonStr = getSariaMemoryPayloadString();
+        const writable = await sariaMemoryFileHandle.createWritable();
+        await writable.write(jsonStr);
+        await writable.close();
+      } catch (e) {}
+    }
+
+    async function saveSariaMemoryToFile() {
+      const jsonStr = getSariaMemoryPayloadString();
+
+      // Tentativa 1: Gravação nativa no arquivo saria_memory.json via File System Access API
+      if ('showSaveFilePicker' in window) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: 'saria_memory.json',
+            types: [{
+              description: 'JSON Memory File',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          sariaMemoryFileHandle = handle;
+          const statusLbl = document.getElementById('lblSariaFileStatus');
+          if (statusLbl) statusLbl.innerText = '🟢 Vinculado à pasta';
+          sariaSetDialogue('Salvei minha memória no arquivo saria_memory.json da sua pasta! 🌸');
+          sariaLog("Arquivo 'saria_memory.json' gravado e vinculado na pasta.", "success");
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      }
+
+      // Tentativa 2: Download direto para a pasta do projeto
       const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `saria_memory_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = 'saria_memory.json';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      sariaSetDialogue('Fiz o backup das minhas memórias e conversas importantes! 🌸');
-      sariaLog("Backup da memória da Saria exportado com sucesso.", "success");
+      sariaSetDialogue('Arquivo saria_memory.json baixado! Coloque-o junto do index.html no GitHub ou na sua pasta. 🌸');
+      sariaLog("Arquivo saria_memory.json gerado para a pasta.", "success");
+    }
+
+    let githubSyncTimer = null;
+    function debouncedGithubSync() {
+      if (githubSyncTimer) clearTimeout(githubSyncTimer);
+      githubSyncTimer = setTimeout(() => {
+        syncSariaToGithub(true);
+      }, 3500);
+    }
+
+    async function syncSariaToGithub(isAuto = false) {
+      const repoInput = document.getElementById('sariaGithubRepo');
+      const tokenInput = document.getElementById('sariaGithubToken');
+      const repo = (repoInput?.value.trim()) || localStorage.getItem('hk_saria_github_repo') || 'deliveryredline1212-sys/Saria-';
+      const token = (tokenInput?.value.trim()) || localStorage.getItem('hk_saria_github_token') || '';
+
+      if (token) localStorage.setItem('hk_saria_github_token', token);
+      if (repo) localStorage.setItem('hk_saria_github_repo', repo);
+
+      if (!token) {
+        if (!isAuto) {
+          alert("Para salvar direto no GitHub, crie um Personal Access Token (com permissão repo/contents) no GitHub e cole no campo acima.");
+        }
+        return;
+      }
+
+      try {
+        const filePath = 'saria_memory.json';
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
+
+        // Obtém o sha atual do arquivo caso ele já exista no repositório
+        if (!sariaGithubSha) {
+          const checkRes = await fetch(apiUrl, {
+            headers: {
+              'Authorization': `token ${token}`,
+              'Accept': 'application/vnd.github.v3+json'
+            }
+          });
+          if (checkRes.ok) {
+            const fileMeta = await checkRes.json();
+            sariaGithubSha = fileMeta.sha;
+          }
+        }
+
+        const jsonStr = getSariaMemoryPayloadString();
+        // Converte para base64 com suporte a UTF-8
+        const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
+
+        const payload = {
+          message: `Atualizar saria_memory.json [${new Date().toLocaleTimeString()}]`,
+          content: base64Content
+        };
+        if (sariaGithubSha) {
+          payload.sha = sariaGithubSha;
+        }
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (putRes.ok) {
+          const putData = await putRes.json();
+          sariaGithubSha = putData.content?.sha || sariaGithubSha;
+          const statusLbl = document.getElementById('lblSariaFileStatus');
+          if (statusLbl) statusLbl.innerText = '🟢 No GitHub';
+          sariaLog(`Memória gravada com sucesso no GitHub (${repo}/saria_memory.json)!`, 'success');
+          if (!isAuto) {
+            sariaSetDialogue('Memória salva diretamente no repositório do GitHub com sucesso! 🐙🌸');
+          }
+        } else {
+          const err = await putRes.json().catch(() => ({}));
+          sariaLog(`Erro ao salvar no GitHub: ${err.message || putRes.statusText}`, 'err');
+        }
+      } catch (err) {
+        sariaLog(`Falha de conexão com GitHub: ${err.message}`, 'err');
+      }
+    }
+
+    function backupSariaMemory() {
+      saveSariaMemoryToFile();
     }
 
     function formatSariaMemory() {
