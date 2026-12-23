@@ -1,0 +1,3635 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RedLine Driver</title>
+    
+    <!-- Fontes & Ícones -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet GPS Map & OSMBuildings 3D -->
+    <!-- Leaflet Engine & CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --primary-blue: #1b53f4;
+            --primary-dark: #09183d;
+            --primary-light: #eff4ff;
+            --accent-cyan: #00d2ff;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-orange: #f59e0b;
+            --bg-body: #f4f7fc;
+            --bg-card: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --radius-xl: 28px;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.04);
+            --shadow-card: 0 10px 30px rgba(19, 64, 232, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* View Router Containers */
+        .app-view {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 20px 100px 20px;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .app-view.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Top Header */
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px 10px;
+            background: transparent;
+        }
+        .user-greeting {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar-frame {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #fff;
+            padding: 2px;
+            box-shadow: var(--shadow-sm);
+            border: 2px solid #fff;
+            cursor: pointer;
+            object-fit: cover;
+        }
+        .greeting-text h2 {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+        .greeting-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #e8faf3;
+            color: var(--accent-green);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .status-badge i { font-size: 8px; }
+
+        /* Modern Dark Balance Card (Style from reference image) */
+        .balance-card {
+            background: linear-gradient(135deg, #0b1a3d 0%, #081129 100%);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            color: #fff;
+            box-shadow: 0 16px 36px rgba(11, 26, 61, 0.25);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+        .balance-card::after {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(27,83,244,0.4) 0%, rgba(27,83,244,0) 70%);
+        }
+        .balance-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .balance-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .balance-amount {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        .card-stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding-top: 16px;
+        }
+        .card-stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .card-stat-item span {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+        .card-stat-item strong {
+            font-size: 14px;
+            font-weight: 800;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        /* Section Titles */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+        .section-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            background: var(--primary-light);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        /* Order Cards */
+        .order-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .order-card:active {
+            transform: scale(0.99);
+        }
+        .order-card.delivering-active {
+            border: 2px solid #f97316;
+            background: #fffaf5;
+            box-shadow: 0 8px 24px rgba(249, 115, 22, 0.12);
+        }
+        .tag-status-delivering {
+            font-size: 11px;
+            font-weight: 800;
+            background: #fff7ed;
+            color: #ea580c;
+            border: 1px solid #ffedd5;
+            padding: 4px 10px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .tag-status-bag {
+            font-size: 11px;
+            font-weight: 800;
+            background: #eff6ff;
+            color: var(--primary-blue);
+            border: 1px solid #dbeafe;
+            padding: 4px 10px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        .order-number {
+            font-size: 12px;
+            font-weight: 800;
+            background: #f1f5f9;
+            color: #334155;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+        .order-price {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+        .client-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .client-pic {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            object-fit: cover;
+        }
+        .client-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .client-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .route-info-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 14px;
+            font-size: 13px;
+        }
+        .route-info-box i {
+            color: var(--primary-blue);
+            width: 18px;
+        }
+
+        /* Action Buttons */
+        .btn-modern {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+        .btn-modern:active {
+            transform: scale(0.97);
+        }
+        .btn-blue {
+            background: linear-gradient(135deg, #1b53f4 0%, #2563eb 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 22px rgba(27, 83, 244, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .btn-blue:hover {
+            background: linear-gradient(135deg, #1646d6 0%, #1d4ed8 100%);
+            box-shadow: 0 10px 25px rgba(27, 83, 244, 0.35);
+        }
+        .btn-dark {
+            background: linear-gradient(135deg, #0b1a3d 0%, #081129 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(11, 26, 61, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .btn-green {
+            background: var(--accent-green);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+        }
+        .btn-light {
+            background: #f8fafc;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+        .btn-purple {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #3b82f6 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-purple:hover {
+            background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 50%, #2563eb 100%);
+            box-shadow: 0 10px 28px rgba(37, 99, 235, 0.4);
+        }
+        .btn-orange {
+            background: #f59e0b;
+            color: #fff;
+        }
+        .order-actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        /* Bottom Navigation Bar (like Screen 1 & 4) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 78px;
+            background: #ffffff;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 10px 10px 10px;
+            z-index: 1000;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.03);
+        }
+        .nav-item {
+            background: transparent;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, color 0.2s;
+        }
+        .nav-item i {
+            font-size: 20px;
+            transition: transform 0.2s;
+        }
+        .nav-item.active {
+            color: var(--primary-blue);
+        }
+        .nav-item.active i {
+            transform: translateY(-2px);
+        }
+
+        /* Analytics Tab View (Like Screen 2) */
+        .analytics-container {
+            background: linear-gradient(180deg, #1852fe 0%, #103ec9 100%);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            color: #fff;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-card);
+        }
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .analytics-donut-box {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .donut-content {
+            text-align: center;
+        }
+        .donut-val {
+            font-size: 24px;
+            font-weight: 800;
+        }
+        .donut-sub {
+            font-size: 10px;
+            opacity: 0.8;
+            text-transform: uppercase;
+        }
+        .stats-pill-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .stat-pill-row {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Modern Navigation Mode HUD (Google Maps Style) */
+        #view-map {
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+            perspective: 900px;
+        }
+        .map-viewport-wrapper {
+            position: absolute;
+            top: -40%;
+            left: -40%;
+            width: 180%;
+            height: 180%;
+            transform-origin: center center;
+            transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.4, 1);
+            will-change: transform;
+            z-index: 1;
+        }
+        #full-leaflet-map {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        .maps-navigation-hud {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-left: 6px solid var(--accent-green);
+        }
+        .nav-maneuver-icon {
+            width: 46px;
+            height: 46px;
+            background: #ecfdf5;
+            color: var(--accent-green);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .nav-instructions h4 {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .nav-instructions p {
+            font-size: 12px;
+            color: #64748b;
+        }
+        .maps-bottom-control {
+            position: absolute;
+            bottom: 95px;
+            left: 16px;
+            right: 16px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .eta-floating-pill {
+            background: rgba(15, 23, 42, 0.9);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(8px);
+        }
+
+        /* Profile Screen */
+        .profile-card-top {
+            background: var(--primary-dark);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .profile-img-lg {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            object-fit: cover;
+        }
+        .settings-list {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 8px 16px;
+            box-shadow: var(--shadow-sm);
+        }
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+        }
+        .setting-item:last-child { border-bottom: none; }
+        .setting-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .setting-icon {
+            width: 36px;
+            height: 36px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+        }
+
+        /* Gaveta Lateral de Coleta */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(3px);
+            z-index: 9999;
+            display: none;
+            justify-content: flex-end;
+        }
+        .drawer-content {
+            width: 86%;
+            max-width: 360px;
+            height: 100%;
+            background: #ffffff;
+            padding: 22px 18px;
+            overflow-y: auto;
+            animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: -8px 0 25px rgba(0,0,0,0.15);
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        /* Avatar Selection Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .avatar-choice {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .avatar-choice:hover, .avatar-choice.active {
+            border-color: var(--primary-blue);
+            transform: scale(1.08);
+        }
+
+        /* Navigation 3D Vehicle & Arrow HUD */
+        .nav-vehicle-marker {
+            width: 60px;
+            height: 70px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            transition: transform 0.15s ease-out;
+            transform-origin: center 55%;
+        }
+        .nav-heading-arrow {
+            width: 0;
+            height: 0;
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            border-bottom: 18px solid var(--theme-arrow-color, #ffffff);
+            filter: drop-shadow(0 0 5px var(--theme-glow-color, rgba(27, 83, 244, 0.9))) drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+            margin-bottom: -4px;
+            z-index: 3;
+            animation: arrow-float 1.2s infinite ease-in-out;
+        }
+        .nav-vehicle-body {
+            width: 32px;
+            height: 32px;
+            background: var(--theme-vehicle-bg, #1b53f4);
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 15px;
+            box-shadow: 0 6px 14px var(--theme-glow-color, rgba(27, 83, 244, 0.5)), 0 2px 6px rgba(0,0,0,0.4);
+            z-index: 2;
+        }
+        .nav-vehicle-beam {
+            position: absolute;
+            top: 2px;
+            width: 0;
+            height: 0;
+            border-left: 22px solid transparent;
+            border-right: 22px solid transparent;
+            border-bottom: 42px solid var(--theme-beam-color, rgba(0, 210, 255, 0.28));
+            border-radius: 50% 50% 0 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+        @keyframes arrow-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* Map Theme Visual Filters */
+        .map-theme-default .leaflet-tile-pane {
+            filter: none;
+        }
+        .map-theme-rdr2 .leaflet-tile-pane {
+            filter: sepia(0.85) contrast(1.15) brightness(0.92) hue-rotate(-20deg) saturate(1.1);
+        }
+        .map-theme-gta6 .leaflet-tile-pane {
+            filter: saturate(1.6) contrast(1.12) brightness(1.04) hue-rotate(5deg);
+        }
+        .map-theme-cyberpunk .leaflet-tile-pane {
+            filter: invert(100%) hue-rotate(185deg) saturate(3.2) contrast(1.4) brightness(0.78);
+        }
+        .theme-select-pill {
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 2px solid #e2e8f0;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .theme-select-pill.active {
+            border-color: var(--primary-blue);
+            background: var(--primary-light);
+            color: var(--primary-blue);
+        }
+
+        /* Floating coins celebration */
+        .coin-effect {
+            position: fixed;
+            z-index: 99999;
+            color: #f59e0b;
+            font-size: 26px;
+            pointer-events: none;
+            animation: coin-flight 1s forwards ease-out;
+        }
+        @keyframes coin-flight {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-160px) scale(1.4); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP GREETING BAR -->
+    <header class="header-bar">
+        <div class="user-greeting">
+            <img id="top-user-avatar" class="avatar-frame" src="https://api.dicebear.com/11.x/big-smile/svg?seed=gpsdeqi6&backgroundColor=ffd5dc,ffdfbf" onclick="openAvatarModal()" alt="Perfil">
+            <div class="greeting-text">
+                <h2 id="top-driver-name">Entregador</h2>
+                <p>RedLine Express</p>
+            </div>
+        </div>
+        <div class="status-badge">
+            <i class="fa-solid fa-circle"></i> Online
+        </div>
+    </header>
+
+    <!-- VIEW 1: HOME (CARTEIRA & ENTREGAS ATIVAS) -->
+    <main id="view-home" class="app-view active">
+        <!-- Balance Card -->
+        <div class="balance-card">
+            <div class="balance-card-header">
+                <span class="balance-label">Ganhos de Hoje</span>
+                <i class="fa-solid fa-wallet" style="color: rgba(255,255,255,0.4);"></i>
+            </div>
+            <div class="balance-amount" id="home-today-balance">R$ 0,00</div>
+            <div class="card-stats-row">
+                <div class="card-stat-item">
+                    <span>Hoje</span>
+                    <strong id="stat-count-today">0 ent.</strong>
+                </div>
+                <div class="card-stat-item">
+                    <span>Semana</span>
+                    <strong id="stat-count-week">R$ 0,00</strong>
+                </div>
+                <div class="card-stat-item">
+                    <span>Mês</span>
+                    <strong id="stat-count-month">R$ 0,00</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botão Coletar Pedido com Efeito Woosh Splash -->
+        <div style="display: flex; gap: 10px; margin-bottom: 18px; position: relative;">
+            <button class="btn-modern btn-purple" id="btn-collect-main" style="flex: 1; height: 52px; font-size: 14px; position: relative; overflow: hidden;" onclick="triggerCollectSplash(event)">
+                <i class="fa-solid fa-motorcycle"></i> COLETAR NOVO PEDIDO
+            </button>
+            <button class="btn-modern btn-dark" style="width: 52px; height: 52px; padding: 0;" onclick="triggerCollectSplash(event)">
+                <i class="fa-solid fa-bolt"></i>
+            </button>
+        </div>
+
+        <!-- Section: Em Rota / Prontas para Coleta -->
+        <div class="section-header">
+            <h3 class="section-title">Suas Entregas</h3>
+            <span class="section-tag">R$ 10,00 / entrega</span>
+        </div>
+
+        <div id="orders-loading-state" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 20px; gap: 14px;">
+            <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 32px; color: var(--primary-blue);"></i>
+            <span style="font-size: 13px; font-weight: 700; color: var(--text-muted);">Carregando pedidos...</span>
+        </div>
+
+        <div id="orders-active-list">
+            <!-- Dynamic order cards injected here -->
+        </div>
+
+        <div id="empty-orders-state" style="display:none; text-align:center; padding: 40px 20px; color: #94a3b8;">
+            <i class="fa-solid fa-motorcycle" style="font-size: 40px; margin-bottom: 12px; opacity: 0.3;"></i>
+            <p style="font-size: 14px; font-weight: 600;">Nenhuma entrega pendente no momento.</p>
+        </div>
+    </main>
+
+    <!-- VIEW 2: ANALYTICS (DESEMPENHO & TEMPO) -->
+    <main id="view-analytics" class="app-view">
+        <div class="analytics-container">
+            <div class="analytics-header">
+                <h3 style="font-size: 18px; font-weight: 800;">Desempenho</h3>
+                <span style="font-size: 12px; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px;" id="analytics-month-name">Mês Atual</span>
+            </div>
+
+            <div class="analytics-donut-box">
+                <svg width="140" height="140" viewBox="0 0 36 36">
+                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="3.5" />
+                    <path id="donut-progress-ring" stroke-dasharray="75, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#00d2ff" stroke-width="3.8" stroke-linecap="round" />
+                </svg>
+                <div class="donut-content" style="position: absolute;">
+                    <div class="donut-val" id="analytics-avg-time">-- min</div>
+                    <div class="donut-sub">Tempo Médio</div>
+                </div>
+            </div>
+
+            <div class="stats-pill-list">
+                <div class="stat-pill-row">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 700;">Distância Percorrida Hoje</div>
+                        <div style="font-size: 11px; opacity: 0.7;" id="analytics-km-deliveries">0 entregas com rota</div>
+                    </div>
+                    <strong style="font-size: 16px; font-weight: 800; color: #38bdf8;" id="analytics-km-today">0.0 km</strong>
+                </div>
+
+                <div class="stat-pill-row">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 700;">Ganhos Semanais</div>
+                        <div style="font-size: 11px; opacity: 0.7;" id="analytics-week-deliveries">0 entregas realizadas</div>
+                    </div>
+                    <strong style="font-size: 16px; font-weight: 800;" id="analytics-week-money">R$ 0,00</strong>
+                </div>
+
+                <div class="stat-pill-row">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 700;">Ganhos Mensais</div>
+                        <div style="font-size: 11px; opacity: 0.7;" id="analytics-month-deliveries">0 entregas no mês</div>
+                    </div>
+                    <strong style="font-size: 16px; font-weight: 800;" id="analytics-month-money">R$ 0,00</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Abas do Desempenho -->
+        <div style="display: flex; gap: 8px; margin-bottom: 14px; background: #e2e8f0; padding: 4px; border-radius: 14px;">
+            <button id="tab-btn-history" onclick="switchAnalyticsSubTab('history')" style="flex: 1; padding: 9px; font-size: 12px; font-weight: 800; border: none; border-radius: 10px; background: #fff; color: var(--primary-blue); cursor: pointer; transition: all 0.2s;">
+                Histórico de Hoje
+            </button>
+            <button id="tab-btn-km" onclick="switchAnalyticsSubTab('km')" style="flex: 1; padding: 9px; font-size: 12px; font-weight: 800; border: none; border-radius: 10px; background: transparent; color: #64748b; cursor: pointer; transition: all 0.2s;">
+                Quilometragem (KM)
+            </button>
+        </div>
+
+        <div id="analytics-subview-history">
+            <div class="section-header">
+                <h3 class="section-title">Pedidos Finalizados</h3>
+                <span class="section-tag" id="analytics-today-count-tag">0 finalizadas</span>
+            </div>
+            <div id="analytics-history-list"></div>
+        </div>
+
+        <div id="analytics-subview-km" style="display: none;">
+            <div class="order-card" style="padding: 18px; margin-bottom: 14px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span style="font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Total Rodado Hoje</span>
+                    <i class="fa-solid fa-road" style="color: var(--accent-cyan); font-size: 20px;"></i>
+                </div>
+                <div style="font-size: 32px; font-weight: 800; color: #38bdf8;" id="km-card-total">0.0 km</div>
+                <p style="font-size: 12px; color: #94a3b8; margin-top: 6px;">Cálculo somado através das rotas e deslocamentos de entregas concluídas hoje.</p>
+            </div>
+
+            <div class="section-header">
+                <h3 class="section-title">Trechos de Entregas</h3>
+                <span class="section-tag" id="km-trips-count-tag">0 trechos</span>
+            </div>
+            <div id="analytics-km-list"></div>
+        </div>
+    </main>
+
+    <!-- VIEW LISTA DE COMPRAS (SINCRONIZADA COM REDLINE GERENCIA) -->
+    <main id="view-shopping-list" class="app-view">
+        <div class="balance-card" style="margin-bottom: 16px; background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);">
+            <div class="balance-card-header">
+                <span class="balance-label"><i class="fa-solid fa-list-check"></i> Lista de Compras</span>
+                <i class="fa-solid fa-cart-shopping" style="color: rgba(255,255,255,0.4);"></i>
+            </div>
+            <div class="balance-amount" id="driver-shop-count" style="font-size: 26px; margin-bottom: 10px;">0 Itens</div>
+            <p style="font-size: 12px; color: #94a3b8; line-height: 1.4;">Itens adicionados pela gerência e cozinha para comprar na rua.</p>
+        </div>
+
+        <div class="order-card" style="padding: 14px; margin-bottom: 14px;">
+            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                <input type="text" id="driver-shop-item-name" placeholder="Item (ex: Refrigerante)..." style="flex: 2; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #e2e8f0; font-size: 13px; outline: none;">
+                <input type="text" id="driver-shop-item-qty" placeholder="Qtd..." style="flex: 1; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #e2e8f0; font-size: 13px; outline: none;">
+            </div>
+            <button class="btn-modern btn-blue" style="padding: 10px; font-size: 13px;" onclick="addShoppingItemFromDriver()">
+                <i class="fa-solid fa-plus"></i> ADICIONAR ITEM NA LISTA
+            </button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div class="section-header" style="margin-bottom: 0;">
+                <h3 class="section-title">Itens para Comprar</h3>
+            </div>
+            <button id="btn-driver-toggle-completed" class="btn-modern btn-light" style="width: auto; padding: 6px 12px; font-size: 11px; border-radius: 20px;" onclick="toggleDriverShoppingCompleted()">
+                <i class="fa-solid fa-eye"></i> Exibir Concluídos
+            </button>
+        </div>
+
+        <div id="driver-shopping-items-list" style="display: flex; flex-direction: column; gap: 10px;">
+            <!-- Carregado do Firebase shoppingList em tempo real -->
+        </div>
+    </main>
+
+    <!-- VIEW 3: NAVEGAÇÃO / MAPA GOOGLE MAPS STYLE -->
+    <main id="view-map" class="app-view">
+        <div class="map-viewport-wrapper" id="map-viewport-wrapper">
+            <div id="full-leaflet-map"></div>
+        </div>
+
+        <!-- Maneuver Header HUD -->
+        <div class="maps-navigation-hud" id="nav-maneuver-box">
+            <div class="nav-maneuver-icon">
+                <i class="fa-solid fa-location-arrow"></i>
+            </div>
+            <div class="nav-instructions">
+                <h4 id="nav-dest-client">Nenhum pedido ativo</h4>
+                <p id="nav-dest-address">Inicie uma entrega para rota precisa</p>
+            </div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="maps-bottom-control">
+            <div class="eta-floating-pill" id="nav-eta-pill">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-motorcycle" style="color: var(--accent-cyan);"></i>
+                    <span id="nav-eta-text" style="font-weight: 700; font-size: 13px;">Estimativa: -- min</span>
+                </div>
+                <span id="nav-dist-text" style="font-size: 12px; color: #94a3b8;">-- km</span>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-modern btn-blue" id="btn-toggle-route-mode" onclick="toggleGoogleRouteMode()" style="flex: 2;">
+                    <i class="fa-solid fa-diamond-turn-right"></i> MODO GOOGLE MAPS
+                </button>
+                <button class="btn-modern btn-dark" onclick="centerDriverGPS()" style="flex: 1;">
+                    <i class="fa-solid fa-crosshairs"></i> GPS
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- VIEW 4: PERFIL -->
+    <main id="view-profile" class="app-view">
+        <div class="profile-card-top" style="background: linear-gradient(135deg, #0b1a3d 0%, #081129 100%); border-radius: var(--radius-xl); padding: 22px; color: #ffffff; box-shadow: 0 12px 28px rgba(11,26,61,0.25);">
+            <img id="profile-card-avatar" class="profile-img-lg" src="https://api.dicebear.com/11.x/big-smile/svg?seed=gpsdeqi6&backgroundColor=ffd5dc,ffdfbf" onclick="openAvatarModal()" alt="Avatar">
+            <div>
+                <h3 id="profile-display-name" style="font-size: 19px; font-weight: 800; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.4);">Entregador</h3>
+                <p style="font-size: 12px; color: #94a3b8; font-weight: 600;">ID: <span id="profile-display-id" style="color: #38bdf8;">driver</span></p>
+                <span style="display:inline-block; margin-top: 6px; background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 12px;">CONTA ATIVA</span>
+            </div>
+        </div>
+
+        <div class="settings-list">
+            <div class="setting-item" onclick="openSwitchAccountModal()">
+                <div class="setting-left">
+                    <div class="setting-icon" style="color: #6366f1; background: #eef2ff;"><i class="fa-solid fa-users-gear"></i></div>
+                    <span>Trocar de Entregador</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 12px;"></i>
+            </div>
+
+            <div class="setting-item" onclick="promptChangeDriverName()">
+                <div class="setting-left">
+                    <div class="setting-icon"><i class="fa-solid fa-user-pen"></i></div>
+                    <span>Editar Meu Nome</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 12px;"></i>
+            </div>
+
+            <div class="setting-item" onclick="openAvatarModal()">
+                <div class="setting-left">
+                    <div class="setting-icon"><i class="fa-solid fa-circle-user"></i></div>
+                    <span>Trocar Avatar de Perfil</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 12px;"></i>
+            </div>
+
+            <div class="setting-item" onclick="openThemeModal()">
+                <div class="setting-left">
+                    <div class="setting-icon" style="color: #8b5cf6;"><i class="fa-solid fa-map-location-dot"></i></div>
+                    <span>Tema do GPS (RDR2, GTA6, Cyberpunk)</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 12px;"></i>
+            </div>
+
+            <div class="setting-item" onclick="startOnboardingFlow(true)">
+                <div class="setting-left">
+                    <div class="setting-icon" style="color: #f59e0b; background: #fef3c7;"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <span>Ver Tutorial & Introdução Novamente</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 12px;"></i>
+            </div>
+
+            <div class="setting-item" onclick="requestGPSPermission(true)">
+                <div class="setting-left">
+                    <div class="setting-icon" style="color: var(--accent-green);"><i class="fa-solid fa-crosshairs"></i></div>
+                    <span>Permissão do GPS & Bússola</span>
+                </div>
+                <span id="gps-perm-status" style="font-size: 11px; font-weight: 700; color: #94a3b8;">Verificar</span>
+            </div>
+
+            <div class="setting-item" onclick="toggleSoundAlerts()">
+                <div class="setting-left">
+                    <div class="setting-icon"><i class="fa-solid fa-bell"></i></div>
+                    <span>Alertas Sonoros</span>
+                </div>
+                <input type="checkbox" id="chk-sound" checked style="accent-color: var(--primary-blue); width: 18px; height: 18px;">
+            </div>
+
+            <div class="setting-item" onclick="window.open('https://wa.me/559881422644', '_blank')">
+                <div class="setting-left">
+                    <div class="setting-icon" style="color: var(--accent-green);"><i class="fa-brands fa-whatsapp"></i></div>
+                    <span>Suporte RedLine</span>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 12px;"></i>
+            </div>
+
+            <div class="setting-item" onclick="logoutDriver()" style="color: var(--accent-red);">
+                <div class="setting-left">
+                    <div class="setting-icon" style="color: var(--accent-red); background: #fee2e2;"><i class="fa-solid fa-right-from-bracket"></i></div>
+                    <span>Desconectar Conta</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- BOTTOM APP NAVIGATION TABS -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('view-home', this)">
+            <i class="fa-solid fa-house"></i>
+            <span>Início</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('view-analytics', this)">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Desempenho</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('view-shopping-list', this)">
+            <i class="fa-solid fa-list-check"></i>
+            <span>Lista</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('view-map', this)">
+            <i class="fa-solid fa-diamond-turn-right"></i>
+            <span>Rota GPS</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('view-profile', this)">
+            <i class="fa-solid fa-user"></i>
+            <span>Perfil</span>
+        </button>
+    </nav>
+
+    <!-- AVATAR SELECTION & CREATOR MODAL -->
+    <div id="modal-avatars" class="modal-overlay">
+        <div class="modal-box" style="max-width: 400px; max-height: 85vh; overflow-y: auto;">
+            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 4px;">Seu Avatar Big Smile</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Escolha um modelo pronto ou crie o seu</p>
+
+            <!-- Abas do Modal -->
+            <div style="display: flex; gap: 6px; margin-bottom: 14px; background: #f1f5f9; padding: 4px; border-radius: 12px;">
+                <button id="tab-avatar-ready" onclick="switchAvatarTab('ready')" style="flex: 1; padding: 8px; font-size: 12px; font-weight: 800; border: none; border-radius: 9px; background: #fff; color: var(--primary-blue); cursor: pointer;">Modelos Prontos</button>
+                <button id="tab-avatar-custom" onclick="switchAvatarTab('custom')" style="flex: 1; padding: 8px; font-size: 12px; font-weight: 800; border: none; border-radius: 9px; background: transparent; color: #64748b; cursor: pointer;"><i class="fa-solid fa-wand-magic-sparkles"></i> Criar Personagem</button>
+            </div>
+
+            <!-- Visualização Prontos -->
+            <div id="avatar-view-ready">
+                <div class="avatar-grid" id="avatar-grid-list" style="margin-top: 10px;"></div>
+            </div>
+
+            <!-- Visualização Criador -->
+            <div id="avatar-view-custom" style="display: none; text-align: left;">
+                <div style="text-align: center; margin-bottom: 14px;">
+                    <img id="custom-avatar-preview" src="https://api.dicebear.com/11.x/big-smile/svg?hairProbability=100&hairVariant=shortHair:1&skinColor=efcc9f&hairColor=220f00&eyesVariant=cheery:1&mouthVariant=openedSmile:1&accessoriesProbability=0&backgroundType=gradientLinear&backgroundColor=ffd5dc,ffdfbf" style="width: 90px; height: 90px; border-radius: 50%; box-shadow: 0 4px 14px rgba(0,0,0,0.12); border: 3px solid #fff; object-fit: cover;">
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12px; font-weight: 700; color: #334155;">
+                    <div>
+                        <label>Tipo de Cabelo (13 Estilos Oficiais)</label>
+                        <select id="cust-hair" onchange="updateCustomAvatarLive()" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 3px;">
+                            <option value="shortHair">shortHair (Curto)</option>
+                            <option value="bangs">bangs (Com Franja)</option>
+                            <option value="bowlCutHair">bowlCutHair (Tigelinha)</option>
+                            <option value="braids">braids (Tranças)</option>
+                            <option value="bunHair">bunHair (Coque)</option>
+                            <option value="curlyBob">curlyBob (Bob Cacheado)</option>
+                            <option value="curlyShortHair">curlyShortHair (Curto Cacheado)</option>
+                            <option value="froBun">froBun (Afro Coque)</option>
+                            <option value="halfShavedHead">halfShavedHead (Lateral Raspada)</option>
+                            <option value="mohawk">mohawk (Moicano)</option>
+                            <option value="shavedHead">shavedHead (Careca/Raspado)</option>
+                            <option value="straightHair">straightHair (Médio Reto)</option>
+                            <option value="wavyBob">wavyBob (Ondulado)</option>
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div>
+                            <label>Cor do Cabelo</label>
+                            <select id="cust-hair-color" onchange="updateCustomAvatarLive()" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 3px;">
+                                <option value="220f00">Preto Natural</option>
+                                <option value="3a1a00">Castanho Escuro</option>
+                                <option value="71472d">Castanho Médio</option>
+                                <option value="b16a5b">Ruivo Acobreado</option>
+                                <option value="e5ac77">Loiro Mel</option>
+                                <option value="ffd479">Loiro Claro</option>
+                                <option value="ff9800">Laranja Intenso</option>
+                                <option value="00bcd4">Ciano Neon</option>
+                                <option value="e91e63">Rosa Magenta</option>
+                                <option value="9c27b0">Roxo Púrpura</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Tom de Pele (8 Tons Oficiais)</label>
+                            <select id="cust-skin" onchange="updateCustomAvatarLive()" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 3px;">
+                                <option value="ffe4c0">Pele 1 (#ffe4c0)</option>
+                                <option value="f5d7b1">Pele 2 (#f5d7b1)</option>
+                                <option value="efcc9f" selected>Pele 3 (#efcc9f)</option>
+                                <option value="e2ba87">Pele 4 (#e2ba87)</option>
+                                <option value="c99c62">Pele 5 (#c99c62)</option>
+                                <option value="a47539">Pele 6 (#a47539)</option>
+                                <option value="8c5a2b">Pele 7 (#8c5a2b)</option>
+                                <option value="643d19">Pele 8 (#643d19)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div>
+                            <label>Expressão dos Olhos (8 Opções)</label>
+                            <select id="cust-eyes" onchange="updateCustomAvatarLive()" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 3px;">
+                                <option value="cheery">cheery (Alegre)</option>
+                                <option value="angry">angry (Bravo)</option>
+                                <option value="confused">confused (Confuso)</option>
+                                <option value="normal">normal (Normal)</option>
+                                <option value="sad">sad (Triste)</option>
+                                <option value="sleepy">sleepy (Sonolento)</option>
+                                <option value="starstruck">starstruck (Estrelas)</option>
+                                <option value="winking">winking (Piscando)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Tipo de Boca (8 Opções)</label>
+                            <select id="cust-mouth" onchange="updateCustomAvatarLive()" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 3px;">
+                                <option value="openedSmile">openedSmile (Sorriso Aberto)</option>
+                                <option value="awkwardSmile">awkwardSmile (Sorriso Tímido)</option>
+                                <option value="braces">braces (Aparelho)</option>
+                                <option value="gapSmile">gapSmile (Dente Separado)</option>
+                                <option value="kawaii">kawaii (Fofinho)</option>
+                                <option value="openSad">openSad (Boca Aberta Triste)</option>
+                                <option value="teethSmile">teethSmile (Dentes Amostra)</option>
+                                <option value="unimpressed">unimpressed (Neutro/Sério)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label>Acessórios Oficiais Big Smile</label>
+                        <select id="cust-acc" onchange="updateCustomAvatarLive()" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 3px;">
+                            <option value="none">Nenhum</option>
+                            <option value="glasses">glasses (Óculos de Grau)</option>
+                            <option value="sunglasses">sunglasses (Óculos Escuros)</option>
+                            <option value="catEars">catEars (Orelhas de Gato)</option>
+                            <option value="sailormoonCrown">sailormoonCrown (Tiara Sailor)</option>
+                            <option value="faceMask">faceMask (Máscara Facial)</option>
+                            <option value="clownNose">clownNose (Nariz de Palhaço)</option>
+                            <option value="mustache">mustache (Bigode)</option>
+                            <option value="sleepMask">sleepMask (Máscara de Dormir)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Fundo Gradiente Linear</label>
+                        <select id="cust-gradient" onchange="updateCustomAvatarLive()" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 3px;">
+                            <option value="ffd5dc,ffdfbf">Pôr do Sol (Rosa & Pêssego)</option>
+                            <option value="b6e3f4,c0aede">Céu Azul & Lavanda</option>
+                            <option value="d1d4f9,ffd5dc">Violeta & Rosé</option>
+                            <option value="c0f0df,b6e3f4">Turquesa & Azul Claro</option>
+                            <option value="ffdfbf,ffd5dc">Dourado & Coral</option>
+                            <option value="fed7aa,f472b6">Laranja & Pink</option>
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <button type="button" class="btn-modern btn-light" onclick="randomizeCustomAvatar()">
+                            <i class="fa-solid fa-shuffle"></i> Aleatorizar
+                        </button>
+                        <button type="button" class="btn-modern btn-blue" onclick="saveCustomAvatar()">
+                            <i class="fa-solid fa-check"></i> Salvar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-modern btn-light" style="margin-top: 14px;" onclick="document.getElementById('modal-avatars').style.display='none'">Fechar</button>
+        </div>
+    </div>
+
+    <!-- SWITCH ACCOUNT MODAL -->
+    <div id="modal-switch-account" class="modal-overlay">
+        <div class="modal-box" style="max-height: 80vh; overflow-y: auto;">
+            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Selecionar Entregador</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Selecione quem está em rota com este aparelho</p>
+            <div id="drivers-available-list" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+                <!-- Carregado do Firebase dinamicamente -->
+            </div>
+            <button class="btn-modern btn-light" onclick="document.getElementById('modal-switch-account').style.display='none'">Fechar</button>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN INITIAL SETUP / ONBOARDING (SWITCH 2 & SMARTPHONE OUT-OF-BOX STYLE) -->
+    <style>
+        #onboarding-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            z-index: 100000;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 20px 28px 20px;
+            color: #0f172a;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .ob-white-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100001;
+            transition: opacity 0.85s ease-in-out;
+        }
+
+        .ob-white-transition.flash {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .ob-step-pane {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0.96) translateY(12px);
+            transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .ob-step-pane.active {
+            display: flex;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .ob-switch-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            color: var(--primary-blue);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 8px rgba(27, 83, 244, 0.08);
+            border: 1px solid #dbeafe;
+        }
+
+        .ob-console-card {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+            margin-bottom: 12px;
+            transition: all 0.25s ease;
+        }
+
+        .ob-console-card:hover {
+            border-color: #cbd5e1;
+        }
+
+        .ob-avatar-ring {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, #1b53f4 0%, #00d2ff 100%);
+            margin: 0 auto 14px auto;
+            position: relative;
+            box-shadow: 0 10px 28px rgba(27, 83, 244, 0.22);
+            animation: obPulseGlow 3s infinite ease-in-out;
+        }
+
+        @keyframes obPulseGlow {
+            0%, 100% { box-shadow: 0 8px 24px rgba(27, 83, 244, 0.22); }
+            50% { box-shadow: 0 14px 34px rgba(0, 210, 255, 0.4); }
+        }
+
+        .ob-form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .ob-form-field label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .ob-form-field select, .ob-form-field input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .ob-form-field select:focus, .ob-form-field input:focus {
+            border-color: var(--primary-blue);
+        }
+    </style>
+
+    <div id="onboarding-overlay">
+        <!-- Cortina de Transição Fade Branco -->
+        <div id="ob-white-flash" class="ob-white-transition"></div>
+
+        <!-- STEP 1: INTRODUÇÃO & BOAS-VINDAS -->
+        <div id="ob-step-1" class="ob-step-pane active" style="text-align: center; padding: 18px 0; justify-content: center; align-items: center;">
+            <div style="width: 86px; height: 86px; border-radius: 26px; background: linear-gradient(135deg, #1b53f4 0%, #00d2ff 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 36px rgba(27, 83, 244, 0.35); margin: 0 auto 18px auto; animation: obPulseGlow 3s infinite ease-in-out;">
+                <i class="fa-solid fa-motorcycle" style="font-size: 38px; color: #ffffff;"></i>
+            </div>
+
+            <div class="ob-switch-badge" style="margin-bottom: 14px;">
+                <i class="fa-solid fa-bolt"></i> RedLine Express
+            </div>
+
+            <h1 style="font-size: 23px; font-weight: 800; color: #0f172a; margin-bottom: 12px; letter-spacing: -0.5px; line-height: 1.3;">
+                Bem-vindo ao app de entregas do RedLine Delivery, você entregador!
+            </h1>
+
+            <p style="font-size: 14px; color: #64748b; line-height: 1.6; max-width: 320px; margin: 0 auto 18px auto;">
+                Sua plataforma profissional de alta performance para gerenciar pedidos, navegar com GPS inteligente em tempo real e acompanhar seus ganhos com total transparência.
+            </p>
+
+            <div style="display: inline-flex; align-items: center; gap: 8px; background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; padding: 10px 18px; border-radius: 50px; font-size: 12px; font-weight: 800;">
+                <i class="fa-solid fa-circle-check"></i> R$ 10,00 por corrida finalizada
+            </div>
+        </div>
+
+        <!-- STEP 2: QUEM É VOCÊ? ESCOLHA DO ENTREGADOR -->
+        <div id="ob-step-2" class="ob-step-pane" style="text-align: left; padding: 10px 0;">
+            <h1 style="font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 6px; letter-spacing: -0.5px; line-height: 1.2;">
+                Selecione o Entregador
+            </h1>
+
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 18px; line-height: 1.5;">
+                Escolha qual conta operará neste aparelho para receber os pedidos e registrar as taxas:
+            </p>
+
+            <!-- Cards Grandes Entregador 1 e Entregador 2 -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                <div id="card-pick-driver-1" class="ob-console-card" style="margin-bottom: 0; cursor: pointer; text-align: center; border: 2.5px solid var(--primary-blue); background: #eff6ff; padding: 18px 12px; transition: all 0.25s;" onclick="selectOnboardingSlot('carlos')">
+                    <div style="width: 52px; height: 52px; border-radius: 50%; background: #ffffff; border: 2.5px solid var(--primary-blue); margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--primary-blue); box-shadow: 0 4px 14px rgba(27,83,244,0.15);">
+                        <i class="fa-solid fa-motorcycle"></i>
+                    </div>
+                    <span style="font-size: 11px; font-weight: 800; color: var(--primary-blue); text-transform: uppercase; letter-spacing: 0.5px; display: block;">Perfil 1</span>
+                    <strong id="ob-label-driver-1" style="font-size: 15px; color: #0f172a; display: block; margin-top: 2px;">Entregador 1</strong>
+                    <span id="ob-sub-driver-1" style="font-size: 11px; color: #64748b; display: block; margin-top: 4px;">Carlos</span>
+                </div>
+
+                <div id="card-pick-driver-2" class="ob-console-card" style="margin-bottom: 0; cursor: pointer; text-align: center; border: 2.5px solid #e2e8f0; background: #ffffff; padding: 18px 12px; transition: all 0.25s;" onclick="selectOnboardingSlot('convidado')">
+                    <div style="width: 52px; height: 52px; border-radius: 50%; background: #f8fafc; border: 2.5px solid #cbd5e1; margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #64748b; box-shadow: 0 4px 14px rgba(0,0,0,0.04);">
+                        <i class="fa-solid fa-helmet-safety"></i>
+                    </div>
+                    <span style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; display: block;">Perfil 2</span>
+                    <strong id="ob-label-driver-2" style="font-size: 15px; color: #0f172a; display: block; margin-top: 2px;">Entregador 2</strong>
+                    <span id="ob-sub-driver-2" style="font-size: 11px; color: #64748b; display: block; margin-top: 4px;">Convidado</span>
+                </div>
+            </div>
+
+            <!-- Ajuste de Nome de Exibição -->
+            <div class="ob-console-card">
+                <div class="ob-form-field">
+                    <label><i class="fa-solid fa-user-pen"></i> Nome de Exibição nas Corridas:</label>
+                    <input type="text" id="ob-input-driver-name" placeholder="Digite seu nome..." value="Carlos Entregador">
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3: PERSONAGEM / AVATAR COMPLETO -->
+        <div id="ob-step-3" class="ob-step-pane" style="text-align: left; padding: 6px 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="font-size: 13px; font-weight: 800; color: #0f172a;">Personalização do Piloto</span>
+                <button type="button" onclick="randomizeOnboardingAvatar()" style="background: #eff6ff; border: 1px solid #bfdbfe; color: var(--primary-blue); padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                    <i class="fa-solid fa-shuffle"></i> Aleatório
+                </button>
+            </div>
+
+            <h2 style="font-size: 21px; font-weight: 800; color: #0f172a; margin-bottom: 4px; letter-spacing: -0.4px;">
+                Monte seu Avatar Big Smile
+            </h2>
+            <p style="font-size: 12px; color: #64748b; margin-bottom: 12px;">
+                Personalize o piloto que aparecerá nas entregas e no mapa GPS.
+            </p>
+
+            <!-- Preview Ring -->
+            <div class="ob-avatar-ring">
+                <img id="ob-avatar-preview" src="https://api.dicebear.com/11.x/big-smile/svg?hairProbability=100&hairVariant=shortHair:1&skinColor=efcc9f&hairColor=220f00&eyesVariant=cheery:1&mouthVariant=openedSmile:1&accessoriesProbability=0&backgroundType=gradientLinear&backgroundColor=ffd5dc,ffdfbf" style="width: 100%; height: 100%; border-radius: 50%; background: #ffffff; object-fit: cover;">
+            </div>
+
+            <!-- Customization Controls Grid -->
+            <div style="display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; padding-right: 4px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div class="ob-form-field">
+                        <label>Estilo do Cabelo</label>
+                        <select id="ob-hair-select" onchange="updateOnboardingAvatarLive()">
+                            <option value="shortHair">Curto Tradicional</option>
+                            <option value="bangs">Com Franja</option>
+                            <option value="bowlCutHair">Tigelinha</option>
+                            <option value="braids">Tranças</option>
+                            <option value="bunHair">Coque</option>
+                            <option value="curlyBob">Bob Cacheado</option>
+                            <option value="curlyShortHair">Curto Cacheado</option>
+                            <option value="froBun">Afro Coque</option>
+                            <option value="halfShavedHead">Lateral Raspada</option>
+                            <option value="mohawk">Moicano</option>
+                            <option value="shavedHead">Raspado / Careca</option>
+                            <option value="straightHair">Médio Reto</option>
+                            <option value="wavyBob">Ondulado</option>
+                        </select>
+                    </div>
+
+                    <div class="ob-form-field">
+                        <label>Cor do Cabelo</label>
+                        <select id="ob-hair-color-select" onchange="updateOnboardingAvatarLive()">
+                            <option value="220f00">Preto Natural</option>
+                            <option value="3a1a00">Castanho Escuro</option>
+                            <option value="71472d">Castanho Médio</option>
+                            <option value="b16a5b">Ruivo Acobreado</option>
+                            <option value="e5ac77">Loiro Mel</option>
+                            <option value="ffd479">Loiro Claro</option>
+                            <option value="ff9800">Laranja Intenso</option>
+                            <option value="00bcd4">Ciano Neon</option>
+                            <option value="e91e63">Rosa Magenta</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div class="ob-form-field">
+                        <label>Tom de Pele</label>
+                        <select id="ob-skin-select" onchange="updateOnboardingAvatarLive()">
+                            <option value="ffe4c0">Pele 1 (#ffe4c0)</option>
+                            <option value="f5d7b1">Pele 2 (#f5d7b1)</option>
+                            <option value="efcc9f" selected>Pele 3 (#efcc9f)</option>
+                            <option value="e2ba87">Pele 4 (#e2ba87)</option>
+                            <option value="c99c62">Pele 5 (#c99c62)</option>
+                            <option value="a47539">Pele 6 (#a47539)</option>
+                            <option value="8c5a2b">Pele 7 (#8c5a2b)</option>
+                            <option value="643d19">Pele 8 (#643d19)</option>
+                        </select>
+                    </div>
+
+                    <div class="ob-form-field">
+                        <label>Expressão dos Olhos</label>
+                        <select id="ob-eyes-select" onchange="updateOnboardingAvatarLive()">
+                            <option value="cheery">Alegre (cheery)</option>
+                            <option value="angry">Bravo (angry)</option>
+                            <option value="confused">Confuso (confused)</option>
+                            <option value="normal">Normal (normal)</option>
+                            <option value="sad">Triste (sad)</option>
+                            <option value="sleepy">Sonolento (sleepy)</option>
+                            <option value="starstruck">Estrelas (starstruck)</option>
+                            <option value="winking">Piscando (winking)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div class="ob-form-field">
+                        <label>Tipo de Boca</label>
+                        <select id="ob-mouth-select" onchange="updateOnboardingAvatarLive()">
+                            <option value="openedSmile">Sorriso Aberto</option>
+                            <option value="awkwardSmile">Sorriso Tímido</option>
+                            <option value="braces">Com Aparelho</option>
+                            <option value="gapSmile">Dente Separado</option>
+                            <option value="kawaii">Fofinho</option>
+                            <option value="teethSmile">Dentes Amostra</option>
+                            <option value="unimpressed">Sério / Neutro</option>
+                        </select>
+                    </div>
+
+                    <div class="ob-form-field">
+                        <label>Acessórios</label>
+                        <select id="ob-acc-select" onchange="updateOnboardingAvatarLive()">
+                            <option value="none">Nenhum</option>
+                            <option value="sunglasses">Óculos Escuros</option>
+                            <option value="glasses">Óculos de Grau</option>
+                            <option value="mustache">Bigode</option>
+                            <option value="catEars">Orelhas de Gato</option>
+                            <option value="faceMask">Máscara Facial</option>
+                            <option value="sailormoonCrown">Tiara Sailor</option>
+                            <option value="clownNose">Nariz Palhaço</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="ob-form-field">
+                    <label>Fundo Gradiente</label>
+                    <select id="ob-grad-select" onchange="updateOnboardingAvatarLive()">
+                        <option value="ffd5dc,ffdfbf">Pôr do Sol (Rosa & Pêssego)</option>
+                        <option value="b6e3f4,c0aede">Céu Azul & Lavanda</option>
+                        <option value="d1d4f9,ffd5dc">Violeta & Rosé</option>
+                        <option value="c0f0df,b6e3f4">Turquesa & Azul</option>
+                        <option value="fed7aa,f472b6">Laranja & Pink</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 4: PERMISSÃO GPS & GIROSCÓPIO / BÚSSOLA 3D EM TEMPO REAL -->
+        <div id="ob-step-4" class="ob-step-pane" style="text-align: center; padding: 14px 0;">
+            <div style="margin: 0 auto 18px auto; width: 90px; height: 90px; border-radius: 50%; background: #eff6ff; border: 2.5px solid #bfdbfe; display: flex; align-items: center; justify-content: center; position: relative;">
+                <i class="fa-solid fa-compass" id="ob-compass-icon" style="font-size: 42px; color: var(--primary-blue); transition: transform 0.2s ease-out;"></i>
+                <div style="position: absolute; top: -3px; right: -3px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-green); color: white; display: flex; align-items: center; justify-content: center; font-size: 11px; box-shadow: 0 2px 6px rgba(16,185,129,0.3);">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+            </div>
+
+            <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 6px; letter-spacing: -0.4px;">
+                GPS & Orientação por Bússola
+            </h2>
+
+            <p style="font-size: 13px; color: #64748b; line-height: 1.5; max-width: 310px; margin: 0 auto 18px auto;">
+                Ative a precisão de rota: ao virar o celular fisicamente, o mapa e a rota viram automaticamente na direção exata que você está olhando.
+            </p>
+
+            <button type="button" id="ob-btn-activate-sensors" class="btn-modern btn-blue" style="margin-bottom: 14px; height: 50px;" onclick="requestOnboardingSensors()">
+                <i class="fa-solid fa-location-crosshairs"></i> ATIVAR GPS E GIROSCÓPIO
+            </button>
+
+            <div id="ob-sensors-status-box" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 700; color: #64748b;">
+                <i class="fa-solid fa-circle-dot" style="font-size: 9px; color: #94a3b8;"></i>
+                <span id="ob-sensors-status-text">Aguardando permissão</span>
+            </div>
+        </div>
+
+        <!-- STEP 5: QUICK INTERACTIVE TUTORIAL -->
+        <div id="ob-step-5" class="ob-step-pane" style="text-align: left; padding: 10px 0;">
+            <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 6px; letter-spacing: -0.4px;">
+                Tudo pronto para as rotas
+            </h2>
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 16px;">
+                Seu aplicativo foi feito para ser ágil e focado na sua produtividade em rota.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="ob-console-card" style="margin-bottom: 0; display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 42px; height: 42px; border-radius: 12px; background: #eff6ff; color: var(--primary-blue); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div>
+                        <strong style="font-size: 13px; color: #0f172a; display: block;">Carteira em Tempo Real</strong>
+                        <span style="font-size: 11px; color: #64748b;">Acompanhe o saldo diário, semanal e mensal com contagem animada.</span>
+                    </div>
+                </div>
+
+                <div class="ob-console-card" style="margin-bottom: 0; display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 42px; height: 42px; border-radius: 12px; background: #ecfdf5; color: var(--accent-green); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                        <i class="fa-solid fa-diamond-turn-right"></i>
+                    </div>
+                    <div>
+                        <strong style="font-size: 13px; color: #0f172a; display: block;">Modo Google Maps & Bússola</strong>
+                        <span style="font-size: 11px; color: #64748b;">Navegação com rota precisa e rotação do veículo com tema personalizado.</span>
+                    </div>
+                </div>
+
+                <div class="ob-console-card" style="margin-bottom: 0; display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 42px; height: 42px; border-radius: 12px; background: #fffbeb; color: var(--accent-orange); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <strong style="font-size: 13px; color: #0f172a; display: block;">Tempo de Pedido & Coleta</strong>
+                        <span style="font-size: 11px; color: #64748b;">Badges inteligentes coloridos (verde, amarelo e vermelho) com horas e minutos.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div style="display: flex; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid #f1f5f9;">
+            <button id="ob-btn-back" type="button" class="btn-modern btn-light" style="flex: 1; display: none; height: 50px;" onclick="prevOnboardingStep()">
+                <i class="fa-solid fa-arrow-left"></i> Voltar
+            </button>
+            <button id="ob-btn-next" type="button" class="btn-modern btn-blue" style="flex: 2; height: 50px; font-size: 14px;" onclick="nextOnboardingStep()">
+                <span>Continuar</span> <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAP THEME SELECTION MODAL -->
+    <div id="modal-theme" class="modal-overlay">
+        <div class="modal-box">
+            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Tema Visual do GPS</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Escolha a estética do seu navegador</p>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+                <button class="theme-select-pill" id="theme-btn-default" onclick="selectMapTheme('default')">
+                    <i class="fa-solid fa-map"></i> Padrão Google Maps (Azul)
+                </button>
+                <button class="theme-select-pill" id="theme-btn-rdr2" onclick="selectMapTheme('rdr2')">
+                    <i class="fa-solid fa-hat-cowboy" style="color: #b91c1c;"></i> Red Dead Redemption 2 (Sépia & Vermelho)
+                </button>
+                <button class="theme-select-pill" id="theme-btn-gta6" onclick="selectMapTheme('gta6')">
+                    <i class="fa-solid fa-gamepad" style="color: #ec4899;"></i> GTA 6 Vice City (Vibrante & Rosa)
+                </button>
+                <button class="theme-select-pill" id="theme-btn-cyberpunk" onclick="selectMapTheme('cyberpunk')">
+                    <i class="fa-solid fa-microchip" style="color: #eab308;"></i> Cyberpunk 2077 (Noturno & Pontos Amarelos)
+                </button>
+            </div>
+            <button class="btn-modern btn-light" onclick="document.getElementById('modal-theme').style.display='none'">Concluir</button>
+        </div>
+    </div>
+
+    <!-- GAVETA DE COLETA LATERAL -->
+    <div id="drawer-coleta" class="drawer-overlay" onclick="if(event.target === this) this.style.display='none'">
+        <div class="drawer-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                <h3 style="font-size: 16px; font-weight: 800; color: #0f172a;">Coleta de Pedidos</h3>
+                <i class="fa-solid fa-xmark" onclick="document.getElementById('drawer-coleta').style.display='none'" style="font-size: 20px; cursor: pointer; color: #64748b;"></i>
+            </div>
+            
+            <button class="btn-modern" style="width: 100%; background: #f59e0b; color: #000; margin-bottom: 10px; padding: 12px; font-size: 13px;" onclick="pullOrdersFromManager()">
+                <i class="fa-solid fa-cloud-arrow-down"></i> PUXAR PEDIDO DA GERÊNCIA
+            </button>
+
+            <button class="btn-modern" style="width: 100%; background: #334155; color: #fff; margin-bottom: 16px; padding: 12px; font-size: 13px;" onclick="viewKitchenOrders()">
+                <i class="fa-solid fa-fire-burner"></i> VISUALIZAR NA COZINHA
+            </button>
+
+            <div class="section-header" style="margin-top: 10px;">
+                <h4 style="font-size: 13px; font-weight: 800; color: #64748b; text-transform: uppercase;">Aguardando Coleta</h4>
+                <span class="section-tag" id="drawer-ready-count">0</span>
+            </div>
+
+            <div id="drawer-ready-list">
+                <!-- Injetado dinamicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FILA DA COZINHA -->
+    <div id="modal-kitchen-view" class="modal-overlay">
+        <div class="modal-box" style="max-height: 80vh; overflow-y: auto; text-align: left;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="font-size: 16px; font-weight: 800; color:#0f172a;">Fila da Cozinha</h3>
+                <i class="fa-solid fa-xmark" onclick="document.getElementById('modal-kitchen-view').style.display='none'" style="cursor:pointer; color:#64748b; font-size:18px;"></i>
+            </div>
+            <div id="kitchen-orders-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+    </div>
+
+    <!-- WHATSAPP QUICK CHAT MODAL -->
+    <div id="modal-wpp-direct" class="modal-overlay">
+        <div class="modal-box">
+            <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 15px;">Falar com o Cliente</h3>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <button class="btn-modern btn-light" onclick="sendWppDirect('direta')">
+                    <i class="fa-brands fa-whatsapp" style="color: #25d366; font-size: 18px;"></i> Conversa Direta
+                </button>
+                <button class="btn-modern btn-blue" onclick="sendWppDirect('localizacao')">
+                    <i class="fa-solid fa-location-crosshairs"></i> Pedir Localização
+                </button>
+                <button class="btn-modern btn-green" onclick="sendWppDirect('cheguei')">
+                    <i class="fa-solid fa-house-chimney"></i> Cheguei no Local
+                </button>
+                <button class="btn-modern btn-orange" onclick="sendWppDirect('rota')">
+                    <i class="fa-solid fa-motorcycle"></i> Estou a Caminho
+                </button>
+            </div>
+            <button class="btn-modern" style="margin-top: 10px; background: none; color: #64748b;" onclick="document.getElementById('modal-wpp-direct').style.display='none'">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Áudios -->
+    <audio id="audio-pop" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+    <audio id="audio-coin" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" preload="auto"></audio>
+
+    <style>
+        .woosh-splash-effect {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.45) 0%, rgba(27, 83, 244, 0.25) 45%, rgba(0, 210, 255, 0) 70%);
+            transform: translate(-50%, -50%) scale(0.15);
+            animation: wooshSplashAnim 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            z-index: 99999;
+        }
+        @keyframes wooshSplashAnim {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.2);
+            }
+            60% {
+                opacity: 0.85;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(3.2);
+            }
+        }
+        .orders-pulse-highlight {
+            animation: highlightPulse 0.8s ease-out;
+        }
+        @keyframes highlightPulse {
+            0% { transform: scale(0.98); opacity: 0.7; }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+    <script>
+        function playWooshSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const filter = ctx.createBiquadFilter();
+
+                osc.type = 'sine';
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(400, ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(1400, ctx.currentTime + 0.15);
+                filter.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.4);
+
+                osc.frequency.setValueAtTime(180, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.12);
+                osc.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + 0.38);
+
+                gain.gain.setValueAtTime(0.001, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.42);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start();
+                osc.stop(ctx.currentTime + 0.45);
+            } catch (e) {}
+        }
+
+        window.triggerCollectSplash = function(e) {
+            playWooshSound();
+
+            let posX = window.innerWidth / 2;
+            let posY = window.innerHeight / 2;
+
+            if (e && e.clientX && e.clientY) {
+                posX = e.clientX;
+                posY = e.clientY;
+            } else {
+                const btn = document.getElementById('btn-collect-main');
+                if (btn) {
+                    const rect = btn.getBoundingClientRect();
+                    posX = rect.left + rect.width / 2;
+                    posY = rect.top + rect.height / 2;
+                }
+            }
+
+            const splash = document.createElement('div');
+            splash.className = 'woosh-splash-effect';
+            splash.style.left = `${posX}px`;
+            splash.style.top = `${posY}px`;
+            splash.style.width = '260px';
+            splash.style.height = '260px';
+            document.body.appendChild(splash);
+
+            setTimeout(() => {
+                splash.remove();
+            }, 600);
+
+            const homeTabBtn = document.querySelectorAll('.nav-item')[0];
+            if (homeTabBtn && typeof window.switchTab === 'function') {
+                window.switchTab('view-home', homeTabBtn);
+            }
+
+            const ordersList = document.getElementById('orders-active-list');
+            if (ordersList) {
+                ordersList.classList.remove('orders-pulse-highlight');
+                void ordersList.offsetWidth;
+                ordersList.classList.add('orders-pulse-highlight');
+                ordersList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        };
+
+        window.openDrawerColeta = function() {
+            window.triggerCollectSplash();
+        };
+        window.closeDrawerColeta = function() {
+            var d = document.getElementById('drawer-coleta');
+            if (d) d.style.display = 'none';
+        };
+        window.openWppModal = function(phone, clientName) {
+            var clean = (phone || '').toString().replace(/\D/g, '');
+            if (clean.startsWith('55') && clean.length >= 12) {
+                clean = clean.substring(2);
+            }
+            window.activeClientPhone = clean;
+            window.activeClientName = clientName || 'Cliente';
+            var modal = document.getElementById('modal-wpp-direct');
+            if (modal) modal.style.display = 'flex';
+        };
+    </script>
+
+<!-- FIREBASE & CORE LOGIC -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCYfG0soItKe0_lKbNxHMxEmRjnabqx0WE",
+        authDomain: "newredline-e7cdb.firebaseapp.com",
+        databaseURL: "https://newredline-e7cdb-default-rtdb.firebaseio.com",
+        projectId: "newredline-e7cdb",
+        storageBucket: "newredline-e7cdb.firebasestorage.app",
+        messagingSenderId: "301627101780",
+        appId: "1:301627101780:web:56232ef4aafdb60cb0d3c1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const FIXED_DELIVERY_FEE = 10.00;
+
+    let currentDriverId = localStorage.getItem('redline_driver_id') || 'carlos';
+    let currentDriverName = localStorage.getItem('redline_driver_name') || 'Carlos Entregador';
+    let currentAvatar = localStorage.getItem('redline_driver_avatar') || 'https://api.dicebear.com/11.x/big-smile/svg?seed=gpsdeqi6&backgroundColor=ffd5dc,ffdfbf';
+    let currentMapTheme = localStorage.getItem('redline_map_theme') || 'default';
+    // GPS & Leaflet Variables
+    let map = null;
+    let driverMarker = null;
+    let targetMarker = null;
+    let routePolyline = null;
+    let currentDriverCoords = [-2.5208, -45.0811];
+    let isGoogleNavigationActive = false;
+    let activeNavOrder = null;
+    let activeClientPhone = '';
+    let activeClientName = '';
+    let currentHeading = 0;
+    let orientationListenerActive = false;
+    let gpsWatchId = null;
+    let isGPSRequested = false;
+
+    const MAP_THEMES = {
+        default: {
+            polyline: { color: '#1b53f4', weight: 6, opacity: 0.85, dashArray: null },
+            arrowColor: '#ffffff',
+            glowColor: 'rgba(27, 83, 244, 0.9)',
+            vehicleBg: '#1b53f4',
+            beamColor: 'rgba(0, 210, 255, 0.28)'
+        },
+        rdr2: {
+            polyline: { color: '#b91c1c', weight: 5, opacity: 0.95, dashArray: null },
+            arrowColor: '#b91c1c',
+            glowColor: 'rgba(185, 28, 28, 0.8)',
+            vehicleBg: '#451a03',
+            beamColor: 'rgba(185, 28, 28, 0.25)'
+        },
+        gta6: {
+            polyline: { color: '#f43f5e', weight: 7, opacity: 0.92, dashArray: null },
+            arrowColor: '#ffffff',
+            glowColor: 'rgba(244, 63, 94, 0.9)',
+            vehicleBg: '#06b6d4',
+            beamColor: 'rgba(244, 63, 94, 0.35)'
+        },
+        cyberpunk: {
+            polyline: { color: '#eab308', weight: 6, opacity: 1, dashArray: '8, 12' },
+            arrowColor: '#22c55e',
+            glowColor: 'rgba(34, 197, 94, 0.9)',
+            vehicleBg: '#0f172a',
+            beamColor: 'rgba(234, 179, 8, 0.3)'
+        }
+    };
+
+    // Sound Generators (Sons inspirados na interface Nintendo Switch 2 e Setup de Smartphone)
+    function playAppSoundEffect(type) {
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+
+            if (type === 'switch-click') {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.001, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.14);
+            } else if (type === 'switch-back') {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(700, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(350, ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.001, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.14);
+            } else if (type === 'setup-complete') {
+                const chords = [523.25, 659.25, 783.99, 1046.50]; // Acorde Dó Maior suave
+                chords.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const time = ctx.currentTime + (idx * 0.09);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, time);
+                    gain.gain.setValueAtTime(0.001, time);
+                    gain.gain.exponentialRampToValueAtTime(0.2, time + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.38);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(time);
+                    osc.stop(time + 0.42);
+                });
+            }
+        } catch (e) {}
+    }
+
+    // Onboarding State & Flow Control com Transição Fade Branco
+    let currentOnboardingStep = 1;
+
+    function transitionToStep(targetStep) {
+        const flash = document.getElementById('ob-white-flash');
+        if (flash) {
+            flash.classList.add('flash');
+            setTimeout(() => {
+                currentOnboardingStep = targetStep;
+                renderOnboardingStep();
+                setTimeout(() => {
+                    flash.classList.remove('flash');
+                }, 200);
+            }, 850);
+        } else {
+            currentOnboardingStep = targetStep;
+            renderOnboardingStep();
+        }
+    }
+
+    window.startOnboardingFlow = (forced = false) => {
+        const completed = localStorage.getItem('redline_onboarding_completed') === 'true';
+        if (completed && !forced) return;
+
+        currentOnboardingStep = 1;
+        renderOnboardingStep();
+        loadOnboardingDrivers();
+        initOnboardingAvatarFields();
+
+        const overlay = document.getElementById('onboarding-overlay');
+        if (overlay) {
+            overlay.style.display = 'flex';
+            playAppSoundEffect('switch-click');
+        }
+    };
+
+    function renderOnboardingStep() {
+        for (let i = 1; i <= 5; i++) {
+            const pane = document.getElementById(`ob-step-${i}`);
+            if (pane) {
+                if (i === currentOnboardingStep) {
+                    pane.classList.add('active');
+                } else {
+                    pane.classList.remove('active');
+                }
+            }
+        }
+
+        const btnBack = document.getElementById('ob-btn-back');
+        const btnNext = document.getElementById('ob-btn-next');
+
+        if (btnBack) btnBack.style.display = (currentOnboardingStep > 1) ? 'flex' : 'none';
+
+        if (btnNext) {
+            if (currentOnboardingStep === 5) {
+                btnNext.innerHTML = '<span>Começar Entregas</span> <i class="fa-solid fa-check"></i>';
+                btnNext.style.background = 'var(--accent-green)';
+            } else {
+                btnNext.innerHTML = '<span>Continuar</span> <i class="fa-solid fa-arrow-right"></i>';
+                btnNext.style.background = 'var(--primary-blue)';
+            }
+        }
+    }
+
+    window.nextOnboardingStep = () => {
+        playAppSoundEffect('switch-click');
+
+        if (currentOnboardingStep === 2) {
+            const nameInput = document.getElementById('ob-input-driver-name');
+            if (nameInput && nameInput.value.trim() !== "") {
+                currentDriverName = nameInput.value.trim();
+                localStorage.setItem('redline_driver_name', currentDriverName);
+                applyProfileData();
+            }
+        }
+
+        if (currentOnboardingStep === 3) {
+            const preview = document.getElementById('ob-avatar-preview');
+            if (preview && preview.src) {
+                selectAvatar(preview.src);
+            }
+        }
+
+        if (currentOnboardingStep === 4) {
+            initGPSWatch();
+            initCompassOrientation();
+        }
+
+        if (currentOnboardingStep < 5) {
+            transitionToStep(currentOnboardingStep + 1);
+        } else {
+            finishOnboarding();
+        }
+    };
+
+    window.requestOnboardingSensors = () => {
+        playAppSoundEffect('switch-click');
+        const statusBox = document.getElementById('ob-sensors-status-box');
+        const statusText = document.getElementById('ob-sensors-status-text');
+        const btn = document.getElementById('ob-btn-activate-sensors');
+
+        if (statusText) statusText.innerText = "Solicitando ao sistema...";
+
+        // 1. Geolocalização
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    const { latitude, longitude, heading } = pos.coords;
+                    currentDriverCoords = [latitude, longitude];
+                    localStorage.setItem('redline_gps_allowed', 'true');
+                    updateGPSBadge('granted');
+                    initGPSWatch();
+
+                    if (heading !== null && !isNaN(heading)) {
+                        applyHeadingUpdate(heading);
+                    }
+
+                    // 2. Giroscópio / Bússola
+                    requestCompassDevicePermission();
+
+                    if (btn) {
+                        btn.style.background = 'var(--accent-green)';
+                        btn.innerHTML = '<i class="fa-solid fa-check"></i> SENSORES ATIVADOS COM SUCESSO';
+                    }
+                    if (statusBox) statusBox.style.color = 'var(--accent-green)';
+                    if (statusText) statusText.innerText = "GPS & Bússola Ativos e Sincronizados";
+                    playAppSoundEffect('setup-complete');
+                },
+                err => {
+                    requestCompassDevicePermission();
+                    if (statusText) statusText.innerText = "GPS não concedido ou bloqueado nas configs.";
+                },
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        } else {
+            requestCompassDevicePermission();
+        }
+    };
+
+    function requestCompassDevicePermission() {
+        const compassIcon = document.getElementById('ob-compass-icon');
+
+        const orientationHandler = (e) => {
+            let angle = null;
+            if (e.webkitCompassHeading !== undefined) {
+                angle = e.webkitCompassHeading;
+            } else if (e.alpha !== null) {
+                angle = (360 - e.alpha) % 360;
+            }
+
+            if (angle !== null && !isNaN(angle)) {
+                applyHeadingUpdate(angle);
+                if (compassIcon) {
+                    compassIcon.style.transform = `rotate(${Math.round(angle)}deg)`;
+                }
+            }
+        };
+
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            DeviceOrientationEvent.requestPermission()
+                .then(res => {
+                    if (res === 'granted') {
+                        window.addEventListener('deviceorientation', orientationHandler, true);
+                        orientationListenerActive = true;
+                    }
+                })
+                .catch(() => {});
+        } else if ('ondeviceorientationabsolute' in window) {
+            window.addEventListener('deviceorientationabsolute', orientationHandler, true);
+            orientationListenerActive = true;
+        } else if ('ondeviceorientation' in window) {
+            window.addEventListener('deviceorientation', orientationHandler, true);
+            orientationListenerActive = true;
+        }
+    }
+
+    window.prevOnboardingStep = () => {
+        playAppSoundEffect('switch-back');
+        if (currentOnboardingStep > 1) {
+            transitionToStep(currentOnboardingStep - 1);
+        }
+    };
+
+    window.selectOnboardingSlot = (slotKey) => {
+        playAppSoundEffect('switch-click');
+        currentDriverId = slotKey;
+        localStorage.setItem('redline_driver_id', currentDriverId);
+
+        const card1 = document.getElementById('card-pick-driver-1');
+        const card2 = document.getElementById('card-pick-driver-2');
+        const inputName = document.getElementById('ob-input-driver-name');
+
+        if (slotKey === 'carlos') {
+            if (card1) {
+                card1.style.borderColor = 'var(--primary-blue)';
+                card1.style.background = '#eff6ff';
+            }
+            if (card2) {
+                card2.style.borderColor = '#e2e8f0';
+                card2.style.background = '#ffffff';
+            }
+            const name1 = document.getElementById('ob-sub-driver-1') ? document.getElementById('ob-sub-driver-1').innerText : 'Carlos Entregador';
+            if (inputName) inputName.value = name1;
+            currentDriverName = name1;
+        } else {
+            if (card2) {
+                card2.style.borderColor = 'var(--primary-blue)';
+                card2.style.background = '#eff6ff';
+            }
+            if (card1) {
+                card1.style.borderColor = '#e2e8f0';
+                card1.style.background = '#ffffff';
+            }
+            const name2 = document.getElementById('ob-sub-driver-2') ? document.getElementById('ob-sub-driver-2').innerText : 'Convidado';
+            if (inputName) inputName.value = name2;
+            currentDriverName = name2;
+        }
+
+        localStorage.setItem('redline_driver_name', currentDriverName);
+        applyProfileData();
+    };
+
+    function finishOnboarding() {
+        localStorage.setItem('redline_onboarding_completed', 'true');
+        const overlay = document.getElementById('onboarding-overlay');
+        if (overlay) overlay.style.display = 'none';
+
+        playAppSoundEffect('setup-complete');
+
+        // Animação espetacular de revelação da tela principal (efeito progressive unbox)
+        const homeView = document.getElementById('view-home');
+        if (homeView) {
+            const blocks = homeView.querySelectorAll('.balance-card, button, .section-header, .order-card');
+            blocks.forEach((blk, idx) => {
+                blk.style.opacity = '0';
+                blk.style.transform = 'scale(0.95) translateY(20px)';
+                blk.style.transition = 'opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)';
+                setTimeout(() => {
+                    blk.style.opacity = '1';
+                    blk.style.transform = 'scale(1) translateY(0)';
+                }, 120 + (idx * 80));
+            });
+        }
+    }
+
+    function initOnboardingAvatarFields() {
+        updateOnboardingAvatarLive();
+    }
+
+    async function loadOnboardingDrivers() {
+        const inputName = document.getElementById('ob-input-driver-name');
+        if (inputName) inputName.value = currentDriverName;
+
+        try {
+            const snap = await get(ref(db, 'settings/drivers_config'));
+            const configs = snap.val() || {};
+
+            const name1 = (configs.carlos && configs.carlos.name) ? configs.carlos.name : "Carlos";
+            const name2 = (configs.convidado && configs.convidado.name) ? configs.convidado.name : "Convidado";
+
+            const sub1 = document.getElementById('ob-sub-driver-1');
+            const sub2 = document.getElementById('ob-sub-driver-2');
+
+            if (sub1) sub1.innerText = name1;
+            if (sub2) sub2.innerText = name2;
+
+            if (currentDriverId === 'convidado') {
+                window.selectOnboardingSlot('convidado');
+            } else {
+                window.selectOnboardingSlot('carlos');
+            }
+        } catch (e) {
+            window.selectOnboardingSlot(currentDriverId || 'carlos');
+        }
+    }
+
+    window.updateOnboardingAvatarLive = () => {
+        const getVal = (id, fallback) => {
+            const el = document.getElementById(id);
+            return (el && el.value) ? el.value : fallback;
+        };
+
+        const hair = getVal('ob-hair-select', 'shortHair');
+        const hairColor = getVal('ob-hair-color-select', '220f00');
+        const skin = getVal('ob-skin-select', 'efcc9f');
+        const eyes = getVal('ob-eyes-select', 'cheery');
+        const mouth = getVal('ob-mouth-select', 'openedSmile');
+        const acc = getVal('ob-acc-select', 'none');
+        const grad = getVal('ob-grad-select', 'ffd5dc,ffdfbf');
+
+        const params = new URLSearchParams();
+        params.set('hairProbability', '100');
+        params.set('hairVariant', `${hair}:1`);
+        params.set('hairColor', hairColor);
+        params.set('skinColor', skin);
+        params.set('eyesVariant', `${eyes}:1`);
+        params.set('mouthVariant', `${mouth}:1`);
+        params.set('backgroundType', 'gradientLinear');
+        params.set('backgroundColor', grad);
+
+        if (acc !== 'none') {
+            params.set('accessoriesProbability', '100');
+            params.set('accessoriesVariant', `${acc}:1`);
+        } else {
+            params.set('accessoriesProbability', '0');
+        }
+
+        const url = `https://api.dicebear.com/11.x/big-smile/svg?${params.toString().replace(/%2C/g, ',')}`;
+        const preview = document.getElementById('ob-avatar-preview');
+        if (preview) {
+            preview.src = url;
+        }
+    };
+
+    window.randomizeOnboardingAvatar = () => {
+        playAppSoundEffect('switch-click');
+        const randomChoice = id => {
+            const el = document.getElementById(id);
+            if (!el || !el.options.length) return;
+            const idx = Math.floor(Math.random() * el.options.length);
+            el.selectedIndex = idx;
+        };
+        randomChoice('ob-hair-select');
+        randomChoice('ob-hair-color-select');
+        randomChoice('ob-skin-select');
+        randomChoice('ob-eyes-select');
+        randomChoice('ob-mouth-select');
+        randomChoice('ob-acc-select');
+        randomChoice('ob-grad-select');
+        updateOnboardingAvatarLive();
+    };
+
+    // Initialize Driver Interface
+    document.addEventListener("DOMContentLoaded", () => {
+        applyProfileData();
+        setupAvatarsGrid();
+        applyMapTheme(currentMapTheme);
+        checkGPSPermissionState();
+        setupFirebaseListeners();
+        setTimeout(() => {
+            startOnboardingFlow(false);
+        }, 300);
+    });
+
+    function applyProfileData() {
+        document.getElementById('top-driver-name').innerText = currentDriverName.split(' ')[0] || "Entregador";
+        document.getElementById('top-user-avatar').src = currentAvatar;
+        const profileDisplay = document.getElementById('profile-display-name');
+        if (profileDisplay) profileDisplay.innerText = currentDriverName;
+        const idDisplay = document.getElementById('profile-display-id');
+        if (idDisplay) idDisplay.innerText = currentDriverId;
+        const cardAvatar = document.getElementById('profile-card-avatar');
+        if (cardAvatar) cardAvatar.src = currentAvatar;
+    }
+
+    // DiceBear Big Smile Avatars & Generator
+    function setupAvatarsGrid() {
+        const grid = document.getElementById('avatar-grid-list');
+        const presets = [
+            { seed: 'gpsdeqi6', bg: 'ffd5dc,ffdfbf' },
+            { seed: 'Felix', bg: 'ffd5dc,ffdfbf' },
+            { seed: 'Aria', bg: 'b6e3f4,c0aede' },
+            { seed: 'Jack', bg: 'fed7aa,f472b6' },
+            { seed: 'Zoe', bg: 'c0f0df,b6e3f4' },
+            { seed: 'Lucas', bg: 'd1d4f9,ffd5dc' },
+            { seed: 'Maya', bg: 'ffd5dc,ffdfbf' },
+            { seed: 'Leo', bg: 'b6e3f4,c0aede' },
+            { seed: 'Oliver', bg: 'ffdfbf,ffd5dc' },
+            { seed: 'Bella', bg: 'fed7aa,f472b6' },
+            { seed: 'Sam', bg: 'c0f0df,b6e3f4' },
+            { seed: 'Aneka', bg: 'ffd5dc,ffdfbf' }
+        ];
+
+        grid.innerHTML = presets.map(p => {
+            const url = `https://api.dicebear.com/11.x/big-smile/svg?seed=${p.seed}&backgroundType=gradientLinear&backgroundColor=${p.bg}`;
+            const isSelected = currentAvatar === url ? 'active' : '';
+            return `<img class="avatar-choice ${isSelected}" src="${url}" onclick="selectAvatar('${url}')">`;
+        }).join('');
+    }
+
+    window.switchAvatarTab = (tab) => {
+        const viewReady = document.getElementById('avatar-view-ready');
+        const viewCustom = document.getElementById('avatar-view-custom');
+        const btnReady = document.getElementById('tab-avatar-ready');
+        const btnCustom = document.getElementById('tab-avatar-custom');
+
+        if (tab === 'custom') {
+            viewReady.style.display = 'none';
+            viewCustom.style.display = 'block';
+            btnCustom.style.background = '#fff';
+            btnCustom.style.color = 'var(--primary-blue)';
+            btnReady.style.background = 'transparent';
+            btnReady.style.color = '#64748b';
+            updateCustomAvatarLive();
+        } else {
+            viewReady.style.display = 'block';
+            viewCustom.style.display = 'none';
+            btnReady.style.background = '#fff';
+            btnReady.style.color = 'var(--primary-blue)';
+            btnCustom.style.background = 'transparent';
+            btnCustom.style.color = '#64748b';
+        }
+    };
+
+    window.updateCustomAvatarLive = () => {
+        const getVal = (id, fallback) => {
+            const el = document.getElementById(id);
+            return (el && el.value) ? el.value : fallback;
+        };
+
+        const hair = getVal('cust-hair', 'shortHair');
+        const hairColor = getVal('cust-hair-color', '220f00');
+        const skin = getVal('cust-skin', 'efcc9f');
+        const eyes = getVal('cust-eyes', 'cheery');
+        const mouth = getVal('cust-mouth', 'openedSmile');
+        const bg = getVal('cust-gradient', 'ffd5dc,ffdfbf');
+        const acc = getVal('cust-acc', 'none');
+
+        const params = new URLSearchParams();
+        params.set('hairProbability', '100');
+        params.set('hairVariant', `${hair}:1`);
+        params.set('hairColor', hairColor);
+        params.set('skinColor', skin);
+        params.set('eyesVariant', `${eyes}:1`);
+        params.set('mouthVariant', `${mouth}:1`);
+        params.set('backgroundType', 'gradientLinear');
+        params.set('backgroundColor', bg);
+
+        if (acc === 'none') {
+            params.set('accessoriesProbability', '0');
+        } else {
+            params.set('accessoriesProbability', '100');
+            params.set('accessoriesVariant', `${acc}:1`);
+        }
+
+        const url = `https://api.dicebear.com/11.x/big-smile/svg?${params.toString().replace(/%2C/g, ',')}`;
+        
+        const preview = document.getElementById('custom-avatar-preview');
+        if (preview) {
+            preview.src = url;
+        }
+    };
+
+    window.randomizeCustomAvatar = () => {
+        const selectRandom = (id) => {
+            const el = document.getElementById(id);
+            if (!el || !el.options.length) return;
+            const idx = Math.floor(Math.random() * el.options.length);
+            el.selectedIndex = idx;
+        };
+
+        selectRandom('cust-hair');
+        selectRandom('cust-hair-color');
+        selectRandom('cust-skin');
+        selectRandom('cust-eyes');
+        selectRandom('cust-mouth');
+        selectRandom('cust-acc');
+        selectRandom('cust-gradient');
+
+        updateCustomAvatarLive();
+    };
+
+    window.saveCustomAvatar = () => {
+        const preview = document.getElementById('custom-avatar-preview');
+        if (preview && preview.src) {
+            selectAvatar(preview.src);
+        }
+    };
+
+    window.openAvatarModal = () => {
+        setupAvatarsGrid();
+        switchAvatarTab('ready');
+        document.getElementById('modal-avatars').style.display = 'flex';
+    };
+
+    window.selectAvatar = (url) => {
+        currentAvatar = url;
+        localStorage.setItem('redline_driver_avatar', url);
+
+        update(ref(db, `drivers/${currentDriverId}`), {
+            avatar: url
+        }).catch(() => {});
+
+        applyProfileData();
+        setupAvatarsGrid();
+        document.getElementById('modal-avatars').style.display = 'none';
+    };
+
+    window.promptChangeDriverName = () => {
+        const n = prompt("Digite seu nome:", currentDriverName);
+        if (n && n.trim() !== "") {
+            currentDriverName = n.trim();
+            localStorage.setItem('redline_driver_name', currentDriverName);
+            applyProfileData();
+        }
+    };
+
+    window.openSwitchAccountModal = async () => {
+        const container = document.getElementById('drivers-available-list');
+        container.innerHTML = `<div style="padding: 20px; text-align: center; color: #94a3b8; font-size: 13px;"><i class="fa-solid fa-spinner fa-spin"></i> Carregando entregadores...</div>`;
+        document.getElementById('modal-switch-account').style.display = 'flex';
+
+        try {
+            const snap = await get(ref(db, 'drivers'));
+            const data = snap.val() || {};
+            const entries = Object.entries(data);
+
+            if (entries.length === 0) {
+                container.innerHTML = `
+                    <div style="padding: 16px; text-align: center; color: #64748b; font-size: 13px;">
+                        Nenhum entregador cadastrado no momento.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = entries.map(([dId, dData]) => {
+                const name = (dData && dData.nome) ? dData.nome : (dData && dData.name ? dData.name : dId);
+                const avatar = (dData && dData.avatar) ? dData.avatar : `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(name)}`;
+                const isSelected = dId === currentDriverId;
+
+                return `
+                    <div onclick="selectDriverAccount('${dId}', '${name.replace(/'/g, "\\'")}', '${avatar}')" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 14px; border: 2px solid ${isSelected ? 'var(--primary-blue)' : '#f1f5f9'}; background: ${isSelected ? 'var(--primary-light)' : '#ffffff'}; cursor: pointer; transition: all 0.2s;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <img src="${avatar}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #e2e8f0; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
+                            <div style="text-align: left;">
+                                <div style="font-size: 14px; font-weight: 800; color: #0f172a;">${name}</div>
+                                <div style="font-size: 11px; color: ${isSelected ? 'var(--primary-blue)' : '#94a3b8'}; font-weight: 700;">${isSelected ? '● Conectado agora' : 'Disponível'}</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-circle-check" style="font-size: 18px; color: ${isSelected ? 'var(--primary-blue)' : '#e2e8f0'};"></i>
+                    </div>
+                `;
+            }).join('');
+        } catch (e) {
+            container.innerHTML = `<div style="padding: 16px; text-align: center; color: #ef4444; font-size: 13px;">Erro ao carregar lista de entregadores.</div>`;
+        }
+    };
+
+    window.selectDriverAccount = (driverId, driverName, driverAvatar) => {
+        currentDriverId = driverId;
+        currentDriverName = driverName;
+        if (driverAvatar) currentAvatar = driverAvatar;
+
+        localStorage.setItem('redline_driver_id', currentDriverId);
+        localStorage.setItem('redline_driver_name', currentDriverName);
+        localStorage.setItem('redline_driver_avatar', currentAvatar);
+
+        applyProfileData();
+        document.getElementById('modal-switch-account').style.display = 'none';
+        location.reload();
+    };
+
+    window.logoutDriver = () => {
+        if (confirm("Deseja sair da sua conta?")) {
+            localStorage.clear();
+            location.reload();
+        }
+    };
+
+    window.openThemeModal = () => {
+        document.querySelectorAll('.theme-select-pill').forEach(el => el.classList.remove('active'));
+        const activeBtn = document.getElementById(`theme-btn-${currentMapTheme}`);
+        if (activeBtn) activeBtn.classList.add('active');
+        document.getElementById('modal-theme').style.display = 'flex';
+    };
+
+    window.selectMapTheme = (themeKey) => {
+        currentMapTheme = themeKey;
+        localStorage.setItem('redline_map_theme', themeKey);
+        applyMapTheme(themeKey);
+        document.querySelectorAll('.theme-select-pill').forEach(el => el.classList.remove('active'));
+        const activeBtn = document.getElementById(`theme-btn-${themeKey}`);
+        if (activeBtn) activeBtn.classList.add('active');
+        if (activeNavOrder) renderRouteOnMap(activeNavOrder);
+    };
+
+    function applyMapTheme(themeKey) {
+        const theme = MAP_THEMES[themeKey] || MAP_THEMES.default;
+        const root = document.documentElement;
+
+        root.style.setProperty('--theme-arrow-color', theme.arrowColor);
+        root.style.setProperty('--theme-glow-color', theme.glowColor);
+        root.style.setProperty('--theme-vehicle-bg', theme.vehicleBg);
+        root.style.setProperty('--theme-beam-color', theme.beamColor);
+
+        const mapEl = document.getElementById('full-leaflet-map');
+        if (mapEl) {
+            mapEl.classList.remove('map-theme-default', 'map-theme-rdr2', 'map-theme-gta6', 'map-theme-cyberpunk');
+            mapEl.classList.add(`map-theme-${themeKey}`);
+        }
+    }
+
+    // Tab Navigation Switcher
+    window.switchTab = (viewId, tabBtn) => {
+        document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById(viewId).classList.add('active');
+        tabBtn.classList.add('active');
+
+        if (viewId === 'view-map') {
+            setTimeout(() => {
+                if (!map) initMap();
+                else map.invalidateSize();
+                if (activeNavOrder) renderRouteOnMap(activeNavOrder);
+            }, 100);
+        }
+    };
+
+    // Authentic Google Maps Standard Raster Tiles
+    function initMap() {
+        map = L.map('full-leaflet-map', {
+            zoomControl: false,
+            attributionControl: false
+        }).setView(currentDriverCoords, 18);
+
+        L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            maxZoom: 21,
+            subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+        }).addTo(map);
+
+        applyMapTheme(currentMapTheme);
+        updateDriverMarkerPosition();
+        centerDriverGPS();
+    }
+
+    function updateGPSBadge(status) {
+        const badge = document.getElementById('gps-perm-status');
+        if (!badge) return;
+        if (status === 'granted') {
+            badge.innerText = 'Ativo';
+            badge.style.color = 'var(--accent-green)';
+        } else if (status === 'denied') {
+            badge.innerText = 'Negado';
+            badge.style.color = 'var(--accent-red)';
+        } else {
+            badge.innerText = 'Pendente';
+            badge.style.color = 'var(--accent-orange)';
+        }
+    }
+
+    function checkGPSPermissionState() {
+        if (navigator.permissions && navigator.permissions.query) {
+            navigator.permissions.query({ name: 'geolocation' }).then(result => {
+                updateGPSBadge(result.state);
+                if (result.state === 'granted') {
+                    initGPSWatch();
+                }
+                result.onchange = () => {
+                    updateGPSBadge(result.state);
+                    if (result.state === 'granted') initGPSWatch();
+                };
+            }).catch(() => {
+                if (localStorage.getItem('redline_gps_allowed') === 'true') {
+                    initGPSWatch();
+                }
+            });
+        } else if (localStorage.getItem('redline_gps_allowed') === 'true') {
+            initGPSWatch();
+        }
+    }
+
+    window.requestGPSPermission = (userClicked = false) => {
+        if (gpsWatchId !== null) {
+            alert("O GPS já está ativo e operando em segundo plano.");
+            return;
+        }
+
+        if (!("geolocation" in navigator)) {
+            alert("Geolocalização não é suportada pelo seu navegador.");
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            () => {
+                localStorage.setItem('redline_gps_allowed', 'true');
+                updateGPSBadge('granted');
+                initGPSWatch();
+                if (userClicked) alert("Permissão de GPS concedida com sucesso!");
+            },
+            err => {
+                updateGPSBadge('denied');
+                if (userClicked) alert("Acesso ao GPS foi negado nas configurações do navegador.");
+            },
+            { enableHighAccuracy: true, timeout: 8000 }
+        );
+    };
+
+    function initGPSWatch() {
+        if (!("geolocation" in navigator) || gpsWatchId !== null || isGPSRequested) return;
+        isGPSRequested = true;
+
+        gpsWatchId = navigator.geolocation.watchPosition(
+            pos => {
+                const { latitude, longitude, heading } = pos.coords;
+                currentDriverCoords = [latitude, longitude];
+                localStorage.setItem('redline_gps_allowed', 'true');
+                updateGPSBadge('granted');
+
+                if (heading !== null && !isNaN(heading)) {
+                    applyHeadingUpdate(heading);
+                }
+
+                update(ref(db, `drivers/${currentDriverId}/location`), {
+                    lat: latitude,
+                    lng: longitude,
+                    heading: currentHeading,
+                    name: currentDriverName,
+                    hidden: false,
+                    timestamp: Date.now()
+                });
+
+                update(ref(db, `drivers/${currentDriverId}`), {
+                    nome: currentDriverName,
+                    name: currentDriverName,
+                    avatar: currentAvatar
+                }).catch(() => {});
+
+                updateDriverMarkerPosition();
+
+                if (map && isGoogleNavigationActive) {
+                    map.setView(currentDriverCoords, 18);
+                }
+            },
+            err => {
+                console.warn("GPS Notice:", err.message);
+                if (err.code === 1) updateGPSBadge('denied');
+            },
+            { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+        );
+    }
+
+    function updateDriverMarkerPosition() {
+        if (!map) return;
+
+        const icon = L.divIcon({
+            className: '',
+            html: `<div class="nav-vehicle-marker" id="driver-vehicle-marker" style="transform: rotate(${currentHeading}deg);">
+                      <div class="nav-heading-arrow"></div>
+                      <div class="nav-vehicle-beam"></div>
+                      <div class="nav-vehicle-body">
+                          <i class="fa-solid fa-motorcycle"></i>
+                      </div>
+                   </div>`,
+            iconSize: [60, 70],
+            iconAnchor: [30, 42]
+        });
+
+        if (!driverMarker) {
+            driverMarker = L.marker(currentDriverCoords, { icon }).addTo(map);
+        } else {
+            driverMarker.setLatLng(currentDriverCoords);
+        }
+    }
+
+    function initCompassOrientation() {
+        if (orientationListenerActive) return;
+
+        const handleOrientation = (e) => {
+            let heading = null;
+            if (e.webkitCompassHeading !== undefined) {
+                heading = e.webkitCompassHeading;
+            } else if (e.alpha !== null) {
+                heading = (360 - e.alpha) % 360;
+            }
+
+            if (heading !== null && !isNaN(heading)) {
+                applyHeadingUpdate(heading);
+            }
+        };
+
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            DeviceOrientationEvent.requestPermission()
+                .then(response => {
+                    if (response === 'granted') {
+                        window.addEventListener('deviceorientation', handleOrientation, true);
+                        orientationListenerActive = true;
+                    }
+                })
+                .catch(console.error);
+        } else if ('ondeviceorientationabsolute' in window) {
+            window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+            orientationListenerActive = true;
+        } else if ('ondeviceorientation' in window) {
+            window.addEventListener('deviceorientation', handleOrientation, true);
+            orientationListenerActive = true;
+        }
+    }
+
+    function applyHeadingUpdate(heading) {
+        currentHeading = Math.round(heading);
+
+        const markerEl = document.getElementById('driver-vehicle-marker');
+        if (markerEl) {
+            markerEl.style.transform = `rotate(${currentHeading}deg)`;
+        }
+
+        if (isGoogleNavigationActive) {
+            const wrapper = document.getElementById('map-viewport-wrapper');
+            if (wrapper) {
+                wrapper.style.transform = `rotateX(48deg) rotateZ(${-currentHeading}deg)`;
+            }
+            if (map) map.setView(currentDriverCoords, 18, { animate: false });
+        }
+    }
+
+    window.centerDriverGPS = () => {
+        if (currentDriverCoords && map) {
+            map.setView(currentDriverCoords, 18);
+        }
+    };
+
+    // Google Maps Navigation View Toggle
+    window.toggleGoogleRouteMode = () => {
+        isGoogleNavigationActive = !isGoogleNavigationActive;
+        const btn = document.getElementById('btn-toggle-route-mode');
+        const wrapper = document.getElementById('map-viewport-wrapper');
+
+        if (isGoogleNavigationActive) {
+            initCompassOrientation();
+            btn.style.background = 'var(--accent-green)';
+            btn.innerHTML = '<i class="fa-solid fa-location-arrow"></i> MODO ROTA: ATIVO';
+            if (wrapper) {
+                wrapper.style.transform = `rotateX(48deg) rotateZ(${-currentHeading}deg)`;
+            }
+            if (currentDriverCoords && map) map.setView(currentDriverCoords, 18);
+        } else {
+            btn.style.background = 'var(--primary-blue)';
+            btn.innerHTML = '<i class="fa-solid fa-diamond-turn-right"></i> MODO GOOGLE MAPS';
+            if (wrapper) {
+                wrapper.style.transform = "none";
+            }
+            if (currentDriverCoords && map) map.setView(currentDriverCoords, 16);
+        }
+    };
+
+    // Firebase Realtime Pipeline
+    function setupFirebaseListeners() {
+        onValue(ref(db, 'orders'), snap => {
+            const data = snap.val() || {};
+            processDeliveries(data);
+        });
+
+        onValue(ref(db, 'shoppingList'), snap => {
+            driverShoppingList = snap.val() || [];
+            renderDriverShoppingListUI();
+        });
+    }
+
+    let driverShoppingList = [];
+    let driverShowCompleted = false;
+
+    window.toggleDriverShoppingCompleted = () => {
+        driverShowCompleted = !driverShowCompleted;
+        const btn = document.getElementById('btn-driver-toggle-completed');
+        if (btn) {
+            btn.innerHTML = driverShowCompleted ? '<i class="fa-solid fa-eye-slash"></i> Ocultar Concluídos' : '<i class="fa-solid fa-eye"></i> Exibir Concluídos';
+        }
+        renderDriverShoppingListUI();
+    };
+
+    function renderDriverShoppingListUI() {
+        const container = document.getElementById('driver-shopping-items-list');
+        const countEl = document.getElementById('driver-shop-count');
+        if (!container) return;
+
+        const pendingCount = driverShoppingList.filter(i => !i.checked).length;
+        if (countEl) countEl.innerText = `${pendingCount} ${pendingCount === 1 ? 'Pendente' : 'Pendentes'}`;
+
+        container.innerHTML = "";
+
+        if (driverShoppingList.length === 0) {
+            container.innerHTML = `
+                <div class="order-card" style="text-align: center; padding: 30px 20px; color: #94a3b8;">
+                    <i class="fa-solid fa-cart-shopping" style="font-size: 32px; margin-bottom: 10px; opacity: 0.4;"></i>
+                    <p style="font-size: 13px; font-weight: 700;">Nenhum item na lista de compras no momento.</p>
+                </div>
+            `;
+            return;
+        }
+
+        driverShoppingList.forEach((item, index) => {
+            if (item.checked && !driverShowCompleted) return;
+
+            const card = document.createElement('div');
+            card.className = "order-card";
+            card.style.padding = "14px";
+            card.style.marginBottom = "8px";
+            card.style.display = "flex";
+            card.style.alignItems = "center";
+            card.style.justifyContent = "space-between";
+            card.style.background = item.checked ? "#f8fafc" : "#ffffff";
+            card.style.opacity = item.checked ? "0.6" : "1";
+
+            card.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                    <input type="checkbox" ${item.checked ? 'checked' : ''} onclick="toggleDriverShopCheck(${index})" style="width: 22px; height: 22px; cursor: pointer; accent-color: var(--primary-blue);">
+                    <div>
+                        <strong style="font-size: 14px; color: ${item.checked ? '#94a3b8' : '#0f172a'}; ${item.checked ? 'text-decoration: line-through;' : ''}">${item.name}</strong>
+                        <span style="display: block; font-size: 12px; color: var(--primary-blue); font-weight: 800; margin-top: 2px;">Qtd: ${item.qty}</span>
+                    </div>
+                </div>
+                <button onclick="removeDriverShoppingItem(${index})" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer; padding: 6px 10px;">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            `;
+            container.appendChild(card);
+        });
+
+        if (container.innerHTML === "" && driverShoppingList.length > 0) {
+            container.innerHTML = `
+                <div class="order-card" style="text-align: center; padding: 24px 20px; color: #10b981;">
+                    <i class="fa-solid fa-circle-check" style="font-size: 28px; margin-bottom: 8px;"></i>
+                    <p style="font-size: 13px; font-weight: 800;">Todos os itens foram concluídos!</p>
+                </div>
+            `;
+        }
+    }
+
+    window.toggleDriverShopCheck = (index) => {
+        playPopSound();
+        const updated = [...driverShoppingList];
+        updated[index].checked = !updated[index].checked;
+        update(ref(db), { shoppingList: updated });
+    };
+
+    window.addShoppingItemFromDriver = () => {
+        const nameInput = document.getElementById('driver-shop-item-name');
+        const qtyInput = document.getElementById('driver-shop-item-qty');
+        if (!nameInput || !nameInput.value.trim()) {
+            alert("Digite o nome do item a comprar.");
+            return;
+        }
+
+        const newItem = {
+            id: Date.now(),
+            name: nameInput.value.trim(),
+            qty: (qtyInput && qtyInput.value.trim()) ? qtyInput.value.trim() : '1',
+            checked: false
+        };
+
+        const updated = [...driverShoppingList, newItem];
+        update(ref(db), { shoppingList: updated }).then(() => {
+            nameInput.value = "";
+            if (qtyInput) qtyInput.value = "";
+            playPopSound();
+        });
+    };
+
+    window.removeDriverShoppingItem = (index) => {
+        if (!confirm("Remover este item da lista de compras?")) return;
+        const updated = driverShoppingList.filter((_, i) => i !== index);
+        update(ref(db), { shoppingList: updated });
+    };
+
+    function processDeliveries(orders) {
+        const loadingState = document.getElementById('orders-loading-state');
+        if (loadingState) loadingState.style.display = 'none';
+
+        const activeContainer = document.getElementById('orders-active-list');
+        const historyContainer = document.getElementById('analytics-history-list');
+        const emptyState = document.getElementById('empty-orders-state');
+        const drawerReadyContainer = document.getElementById('drawer-ready-list');
+        const drawerReadyCountEl = document.getElementById('drawer-ready-count');
+
+        activeContainer.innerHTML = '';
+        historyContainer.innerHTML = '';
+        if (drawerReadyContainer) drawerReadyContainer.innerHTML = '';
+
+        let countReadyInDrawer = 0;
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay())).getTime();
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+        const kmContainer = document.getElementById('analytics-km-list');
+        if (kmContainer) kmContainer.innerHTML = '';
+
+        let countToday = 0;
+        let countWeek = 0;
+        let countMonth = 0;
+        let activeOrdersCount = 0;
+        let durationsToday = [];
+        let totalKmToday = 0;
+        let countKmDeliveries = 0;
+
+        const customerOrderCounts = {};
+        Object.values(orders).forEach(ord => {
+            if (!ord || !ord.cliente) return;
+            const tel = (ord.cliente.contato || "").toString().replace(/\D/g, '');
+            if (tel) {
+                customerOrderCounts[tel] = (customerOrderCounts[tel] || 0) + 1;
+            }
+        });
+
+        Object.entries(orders).forEach(([key, ord]) => {
+            if (!ord || ord.driverId !== currentDriverId) return;
+
+            // Finalized deliveries (Calculations with R$ 10,00 FIXED FEE)
+            if (ord.status === 'pago') {
+                const deliveredTime = ord.deliveredAt || ord.timestamp;
+                if (deliveredTime >= startOfMonth) countMonth++;
+                if (deliveredTime >= startOfWeek) countWeek++;
+                if (deliveredTime >= startOfToday) {
+                    countToday++;
+                    if (ord.pickedUpAt && ord.deliveredAt) {
+                        durationsToday.push(Math.round((ord.deliveredAt - ord.pickedUpAt) / 60000));
+                    }
+
+                    const km = parseFloat(ord.distanceKm) || 0;
+                    if (km > 0) {
+                        totalKmToday += km;
+                        countKmDeliveries++;
+                    }
+
+                    historyContainer.innerHTML += renderHistoryItem(ord);
+                    if (kmContainer) kmContainer.innerHTML += renderKmHistoryItem(ord);
+                }
+            }
+
+            // In-transit or Ready to deliver orders
+            if (ord.status === 'preparando' || ord.status === 'caminho' || ord.status === 'sua_rota') {
+                activeOrdersCount++;
+                ord._orderKey = key;
+                activeContainer.innerHTML += renderActiveCard(key, ord, customerOrderCounts);
+
+                if (ord.status === 'preparando' && drawerReadyContainer) {
+                    countReadyInDrawer++;
+                    drawerReadyContainer.innerHTML += renderDrawerReadyCard(key, ord);
+                }
+
+                if (ord.status === 'sua_rota') {
+                    activeNavOrder = ord;
+                } else if (ord.status === 'caminho' && (!activeNavOrder || activeNavOrder.status !== 'sua_rota')) {
+                    activeNavOrder = ord;
+                }
+            }
+        });
+
+        updateOrderTimers();
+
+        // Update Balances with FIXED R$ 10.00 e Animação de Odometer/Count-Up Rápido
+        const totalToday = countToday * FIXED_DELIVERY_FEE;
+        const totalWeek = countWeek * FIXED_DELIVERY_FEE;
+        const totalMonth = countMonth * FIXED_DELIVERY_FEE;
+
+        const elTodayBal = document.getElementById('home-today-balance');
+        const elCountToday = document.getElementById('stat-count-today');
+        const elCountWeek = document.getElementById('stat-count-week');
+        const elCountMonth = document.getElementById('stat-count-month');
+
+        if (!window._balancesInitialized) {
+            window._balancesInitialized = true;
+            window._prevTodayBal = 0;
+            window._prevCountToday = 0;
+            window._prevWeekBal = 0;
+            window._prevMonthBal = 0;
+        }
+
+        const formatMoney = val => `R$ ${val.toFixed(2).replace('.', ',')}`;
+        const formatEnt = val => `${Math.round(val)} ent.`;
+
+        animateNumberCounter(elTodayBal, window._prevTodayBal, totalToday, 900, formatMoney);
+        animateNumberCounter(elCountToday, window._prevCountToday, countToday, 800, formatEnt);
+        animateNumberCounter(elCountWeek, window._prevWeekBal, totalWeek, 900, formatMoney);
+        animateNumberCounter(elCountMonth, window._prevMonthBal, totalMonth, 950, formatMoney);
+
+        window._prevTodayBal = totalToday;
+        window._prevCountToday = countToday;
+        window._prevWeekBal = totalWeek;
+        window._prevMonthBal = totalMonth;
+
+        // Analytics Updates
+        document.getElementById('analytics-week-deliveries').innerText = `${countWeek} entregas realizadas`;
+        document.getElementById('analytics-week-money').innerText = `R$ ${totalWeek.toFixed(2).replace('.', ',')}`;
+        document.getElementById('analytics-month-deliveries').innerText = `${countMonth} entregas no mês`;
+        document.getElementById('analytics-month-money').innerText = `R$ ${totalMonth.toFixed(2).replace('.', ',')}`;
+        document.getElementById('analytics-today-count-tag').innerText = `${countToday} finalizadas`;
+
+        const kmFormatted = totalKmToday.toFixed(1);
+        const kmTodayEl = document.getElementById('analytics-km-today');
+        const kmDelivEl = document.getElementById('analytics-km-deliveries');
+        const kmCardTotal = document.getElementById('km-card-total');
+        const kmTripsTag = document.getElementById('km-trips-count-tag');
+
+        if (kmTodayEl) kmTodayEl.innerText = `${kmFormatted} km`;
+        if (kmDelivEl) kmDelivEl.innerText = `${countKmDeliveries} entregas com rota`;
+        if (kmCardTotal) kmCardTotal.innerText = `${kmFormatted} km`;
+        if (kmTripsTag) kmTripsTag.innerText = `${countKmDeliveries} trechos`;
+
+        const avg = durationsToday.length > 0 ? Math.round(durationsToday.reduce((a, b) => a + b, 0) / durationsToday.length) : 0;
+        document.getElementById('analytics-avg-time').innerText = avg > 0 ? `${avg} min` : '-- min';
+
+        emptyState.style.display = activeOrdersCount === 0 ? 'block' : 'none';
+        
+        if (activeNavOrder) renderRouteOnMap(activeNavOrder);
+    }
+
+    function getCustomerLoyaltyText(count) {
+        if (!count || count <= 0) return "cliente nunca pediu";
+        if (count === 1) return "já pediu no redline";
+        if (count <= 4) return "pediu algumas vezes";
+        if (count <= 10) return "pediu várias vezes";
+        if (count <= 19) return "pede frequentemente";
+        return "pede direto constantemente";
+    }
+
+    function renderActiveCard(key, o, customerCounts = {}) {
+        const client = o.cliente || {};
+        const isReady = o.status === 'preparando';
+        const isInBag = o.status === 'caminho';
+        const isDeliveringNow = o.status === 'sua_rota';
+        const safePhone = (client.contato || '').toString().replace(/'/g, "\\'");
+        const safeClientName = (client.nome || 'Cliente').toString().replace(/'/g, "\\'");
+        const cleanPhone = (client.contato || '').toString().replace(/\D/g, '');
+        const totalPreviousOrders = customerCounts[cleanPhone] || 0;
+        const loyaltyLabel = getCustomerLoyaltyText(totalPreviousOrders);
+
+        let badgeTag = '';
+        if (isDeliveringNow) {
+            badgeTag = `<span class="tag-status-delivering"><i class="fa-solid fa-location-arrow"></i> ENTREGANDO ESTE</span>`;
+        } else if (isInBag) {
+            badgeTag = `<span class="tag-status-bag"><i class="fa-solid fa-box"></i> NA BAG</span>`;
+        } else {
+            badgeTag = `<span class="order-number">AGUARDANDO COLETA</span>`;
+        }
+
+        const orderTimestamp = o.timestamp || Date.now();
+        const pickupTimestamp = o.pickedUpAt || null;
+
+        return `
+            <div class="order-card ${isDeliveringNow ? 'delivering-active' : ''}">
+                <div class="order-top">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        ${badgeTag}
+                        <span class="order-number">#${key.slice(-4).toUpperCase()}</span>
+                    </div>
+                    <span class="order-price">Taxa: R$ 10,00</span>
+                </div>
+
+                <!-- Painel de Tempos (Pedido e Coleta) -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                    <div class="order-timer-total" data-timestamp="${orderTimestamp}" style="padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 6px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+                        <i class="fa-solid fa-clock"></i>
+                        <span>Pedido: <strong class="timer-val">00:00</strong></span>
+                    </div>
+
+                    <div class="order-timer-pickup" data-picked="${pickupTimestamp || ''}" style="padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 6px; background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0;">
+                        <i class="fa-solid fa-stopwatch"></i>
+                        <span>Coleta: <strong class="timer-val">${pickupTimestamp ? '00:00' : 'Aguardando'}</strong></span>
+                    </div>
+                </div>
+
+                <div class="client-profile" style="margin-bottom: 10px;">
+                    <img class="client-pic" src="https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(client.nome || 'Cliente')}&backgroundColor=0f172a&textColor=ffffff">
+                    <div style="flex: 1;">
+                        <div class="client-name">${client.nome || 'Cliente'}</div>
+                        <div class="client-sub"><i class="fa-solid fa-phone"></i> ${client.contato || 'Sem fone'}</div>
+                        <!-- Frequência de Pedidos da Gerência -->
+                        <div style="display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 8px; border-radius: 6px; background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 700;">
+                            <i class="fa-solid fa-repeat" style="color: var(--primary-blue); font-size: 10px;"></i> ${loyaltyLabel}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="route-info-box">
+                    <p><i class="fa-solid fa-location-dot"></i> <strong>${client.rua || ''}, ${client.numero || ''}</strong> - ${client.bairro || ''}</p>
+                    ${client.ref ? `<p style="margin-top:4px; font-size:11px; color:#64748b;">Ref: ${client.ref}</p>` : ''}
+                </div>
+
+                ${isReady ? `
+                    <button class="btn-modern btn-dark" onclick="collectOrder('${key}')">
+                        <i class="fa-solid fa-hand-holding-hand"></i> COLETAR PEDIDO
+                    </button>
+                ` : isInBag ? `
+                    <button class="btn-modern btn-blue" onclick="startDeliveryRoute('${key}')" style="margin-bottom:8px;">
+                        <i class="fa-solid fa-location-arrow"></i> INDO PARA ESSE PEDIDO AGORA
+                    </button>
+                    <div class="order-actions-grid">
+                        <button class="btn-modern btn-green" onclick="confirmDeliveryPayment('${key}')">
+                            <i class="fa-solid fa-check-double"></i> ENTREGUE
+                        </button>
+                        <button class="btn-modern btn-light" onclick="openWppModal('${safePhone}', '${safeClientName}')">
+                            <i class="fa-brands fa-whatsapp" style="color: #10b981; font-size: 15px;"></i> CONTATO
+                        </button>
+                    </div>
+                ` : `
+                    <button class="btn-modern btn-blue" onclick="openMapView('${key}')" style="margin-bottom:8px;">
+                        <i class="fa-solid fa-diamond-turn-right"></i> NAVEGAR NO GPS
+                    </button>
+                    <div class="order-actions-grid">
+                        <button class="btn-modern btn-green" onclick="confirmDeliveryPayment('${key}')">
+                            <i class="fa-solid fa-check-double"></i> ENTREGUE
+                        </button>
+                        <button class="btn-modern btn-light" onclick="openWppModal('${safePhone}', '${safeClientName}')">
+                            <i class="fa-brands fa-whatsapp" style="color: #10b981; font-size: 15px;"></i> CONTATO
+                        </button>
+                    </div>
+                `}
+            </div>
+        `;
+    }
+
+    function applyTimerColorTheme(el, minutes) {
+        if (minutes < 20) {
+            el.style.background = '#ecfdf5';
+            el.style.color = '#047857';
+            el.style.borderColor = '#a7f3d0';
+        } else if (minutes < 40) {
+            el.style.background = '#fffbeb';
+            el.style.color = '#b45309';
+            el.style.borderColor = '#fde68a';
+        } else {
+            el.style.background = '#fef2f2';
+            el.style.color = '#b91c1c';
+            el.style.borderColor = '#fecaca';
+        }
+    }
+
+    function formatOrderElapsedDisplay(diffSeconds) {
+        const totalMin = Math.floor(diffSeconds / 60);
+        const sec = diffSeconds % 60;
+
+        if (totalMin < 60) {
+            return `${String(totalMin).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+        }
+
+        const hours = Math.floor(totalMin / 60);
+        const remMin = totalMin % 60;
+
+        if (remMin === 0) {
+            return hours === 1 ? '1 hora' : `${hours} horas`;
+        }
+
+        return `${hours}h ${String(remMin).padStart(2, '0')}m`;
+    }
+
+    function updateOrderTimers() {
+        const now = Date.now();
+
+        document.querySelectorAll('.order-timer-total').forEach(el => {
+            const start = parseInt(el.dataset.timestamp);
+            if (!start || isNaN(start)) return;
+            const diffSeconds = Math.max(0, Math.floor((now - start) / 1000));
+            const totalMin = Math.floor(diffSeconds / 60);
+            const valEl = el.querySelector('.timer-val');
+            if (valEl) {
+                valEl.innerText = formatOrderElapsedDisplay(diffSeconds);
+            }
+            applyTimerColorTheme(el, totalMin);
+        });
+
+        document.querySelectorAll('.order-timer-pickup').forEach(el => {
+            const rawPicked = el.dataset.picked;
+            const valEl = el.querySelector('.timer-val');
+            if (!rawPicked || rawPicked === "") {
+                if (valEl) valEl.innerText = "Aguardando";
+                el.style.background = '#f8fafc';
+                el.style.color = '#64748b';
+                el.style.borderColor = '#e2e8f0';
+                return;
+            }
+            const pickedTime = parseInt(rawPicked);
+            if (isNaN(pickedTime)) return;
+
+            const diffSeconds = Math.max(0, Math.floor((now - pickedTime) / 1000));
+            const totalMin = Math.floor(diffSeconds / 60);
+            if (valEl) {
+                valEl.innerText = formatOrderElapsedDisplay(diffSeconds);
+            }
+            applyTimerColorTheme(el, totalMin);
+        });
+    }
+
+    setInterval(updateOrderTimers, 1000);
+
+    function renderDrawerReadyCard(key, o) {
+        const client = o.cliente || {};
+        return `
+            <div class="order-card" style="padding: 14px; margin-bottom: 10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span class="order-number">#${key.slice(-4).toUpperCase()}</span>
+                    <strong style="color: var(--primary-blue); font-size:13px;">R$ 10,00</strong>
+                </div>
+                <div style="font-weight:700; font-size:13px; color:var(--text-dark);">${client.nome || 'Cliente'}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">
+                    <i class="fa-solid fa-location-dot"></i> ${client.rua || ''}, ${client.numero || ''} - ${client.bairro || ''}
+                </div>
+                <button class="btn-modern btn-blue" style="padding:10px; font-size:12px;" onclick="collectOrder('${key}'); closeDrawerColeta();">
+                    <i class="fa-solid fa-hand-holding-hand"></i> COLETAR AGORA
+                </button>
+            </div>
+        `;
+    }
+
+    window.pullOrdersFromManager = async () => {
+        try {
+            const snap = await get(ref(db, 'orders'));
+            const data = snap.val() || {};
+            let countPulled = 0;
+            const updates = {};
+
+            Object.entries(data).forEach(([key, ord]) => {
+                if (ord && (ord.status === 'pronto' || ord.status === 'preparando') && !ord.driverId) {
+                    updates[`orders/${key}/driverId`] = currentDriverId;
+                    updates[`orders/${key}/driverName`] = currentDriverName;
+                    updates[`orders/${key}/status`] = 'preparando';
+                    countPulled++;
+                }
+            });
+
+            if (countPulled > 0) {
+                await update(ref(db), updates);
+                playPopSound();
+                alert(`${countPulled} pedido(s) vinculados a você!`);
+            } else {
+                alert("Nenhum pedido novo disponível para puxar no momento.");
+            }
+        } catch (e) {
+            alert("Erro ao buscar pedidos da gerência.");
+        }
+    };
+
+    window.viewKitchenOrders = async () => {
+        const modal = document.getElementById('modal-kitchen-view');
+        const list = document.getElementById('kitchen-orders-list');
+        list.innerHTML = `<div style="text-align:center; padding:15px; color:#64748b; font-size:12px;"><i class="fa-solid fa-spinner fa-spin"></i> Carregando cozinha...</div>`;
+        modal.style.display = 'flex';
+
+        try {
+            const snap = await get(ref(db, 'orders'));
+            const data = snap.val() || {};
+            const kitchenOrders = Object.entries(data).filter(([_, ord]) => ord && (ord.status === 'cozinha' || ord.status === 'preparando' || ord.status === 'pronto'));
+
+            if (kitchenOrders.length === 0) {
+                list.innerHTML = `<div style="text-align:center; padding:20px; color:#64748b; font-size:13px;">Nenhum pedido em produção na cozinha.</div>`;
+                return;
+            }
+
+            list.innerHTML = kitchenOrders.map(([key, ord]) => {
+                const client = ord.cliente || {};
+                const statusLabel = ord.status === 'pronto' ? 'Pronto para Retirada' : 'Em Preparo na Cozinha';
+                const statusColor = ord.status === 'pronto' ? 'var(--accent-green)' : '#f59e0b';
+                return `
+                    <div class="order-card" style="padding:12px; margin-bottom:6px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <span class="order-number">#${key.slice(-4).toUpperCase()}</span>
+                            <span style="font-size:11px; font-weight:800; color:${statusColor};">${statusLabel}</span>
+                        </div>
+                        <div style="font-weight:700; font-size:13px;">${client.nome || 'Cliente'}</div>
+                        <div style="font-size:11px; color:#64748b;">${client.bairro || 'Sem bairro'}</div>
+                    </div>
+                `;
+            }).join('');
+        } catch (e) {
+            list.innerHTML = `<div style="text-align:center; padding:15px; color:#ef4444; font-size:12px;">Erro ao carregar pedidos da cozinha.</div>`;
+        }
+    };
+
+    function animateNumberCounter(el, start, end, duration, formatFn) {
+        if (!el) return;
+        if (start === end) {
+            el.innerText = formatFn(end);
+            return;
+        }
+
+        el.style.display = 'inline-block';
+        el.style.transform = 'scale(1.05)';
+        el.style.transition = 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)';
+
+        const startTime = performance.now();
+
+        function tick(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            // Easing out exponencial para rolar rápido e desacelerar suavemente
+            const easeOut = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+            const current = start + (end - start) * easeOut;
+
+            el.innerText = formatFn(current);
+
+            if (progress < 1) {
+                requestAnimationFrame(tick);
+            } else {
+                el.innerText = formatFn(end);
+                el.style.transform = 'scale(1)';
+            }
+        }
+
+        requestAnimationFrame(tick);
+    }
+
+    function renderHistoryItem(o) {
+        const client = o.cliente || {};
+        const time = o.deliveredAt ? new Date(o.deliveredAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+        const km = o.distanceKm ? `• ${parseFloat(o.distanceKm).toFixed(1)} km` : '';
+        return `
+            <div class="order-card" style="padding: 14px; margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-weight: 700; font-size: 13px;">${client.nome || 'Cliente'}</div>
+                        <div style="font-size: 11px; color: #64748b;"><i class="fa-solid fa-clock"></i> Entregue às ${time} ${km}</div>
+                    </div>
+                    <strong style="color: var(--accent-green); font-size: 14px;">+ R$ 10,00</strong>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderKmHistoryItem(o) {
+        const client = o.cliente || {};
+        const time = o.deliveredAt ? new Date(o.deliveredAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+        const km = parseFloat(o.distanceKm || 0).toFixed(1);
+        return `
+            <div class="order-card" style="padding: 14px; margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-weight: 700; font-size: 13px;">${client.rua || 'Destino'}, ${client.numero || ''}</div>
+                        <div style="font-size: 11px; color: #64748b;"><i class="fa-solid fa-clock"></i> ${time} - ${client.nome || 'Cliente'}</div>
+                    </div>
+                    <strong style="color: #0284c7; font-size: 14px;">${km} km</strong>
+                </div>
+            </div>
+        `;
+    }
+
+    window.switchAnalyticsSubTab = (subTab) => {
+        const historyView = document.getElementById('analytics-subview-history');
+        const kmView = document.getElementById('analytics-subview-km');
+        const btnHist = document.getElementById('tab-btn-history');
+        const btnKm = document.getElementById('tab-btn-km');
+
+        if (subTab === 'km') {
+            historyView.style.display = 'none';
+            kmView.style.display = 'block';
+            btnKm.style.background = '#fff';
+            btnKm.style.color = 'var(--primary-blue)';
+            btnHist.style.background = 'transparent';
+            btnHist.style.color = '#64748b';
+        } else {
+            historyView.style.display = 'block';
+            kmView.style.display = 'none';
+            btnHist.style.background = '#fff';
+            btnHist.style.color = 'var(--primary-blue)';
+            btnKm.style.background = 'transparent';
+            btnKm.style.color = '#64748b';
+        }
+    };
+
+    // Actions & Route Navigation Logic
+    window.collectOrder = (key) => {
+        update(ref(db, `orders/${key}`), {
+            status: 'caminho',
+            driverId: currentDriverId,
+            driverName: currentDriverName,
+            pickedUpAt: Date.now()
+        });
+        playPopSound();
+    };
+
+    window.startDeliveryRoute = (key) => {
+        update(ref(db, `orders/${key}`), {
+            status: 'sua_rota',
+            driverId: currentDriverId,
+            driverName: currentDriverName
+        });
+        playPopSound();
+        document.querySelectorAll('.nav-item')[2].click();
+        if (!isGoogleNavigationActive) {
+            toggleGoogleRouteMode();
+        }
+    };
+
+    window.openMapView = (key) => {
+        document.querySelectorAll('.nav-item')[2].click();
+        if (!isGoogleNavigationActive) {
+            toggleGoogleRouteMode();
+        }
+    };
+
+    function renderRouteOnMap(order) {
+        if (!map || !order.cliente) return;
+        const c = order.cliente;
+
+        document.getElementById('nav-dest-client').innerText = c.nome || "Entrega";
+        document.getElementById('nav-dest-address').innerText = `${c.rua || ''}, ${c.numero || ''} - ${c.bairro || ''}`;
+
+        if (c.lat && c.lng) {
+            const destCoords = [parseFloat(c.lat), parseFloat(c.lng)];
+
+            const destIcon = L.divIcon({
+                className: '',
+                html: '<i class="fa-solid fa-location-dot" style="font-size:32px; color:#ef4444; filter:drop-shadow(0 4px 8px rgba(0,0,0,0.35));"></i>',
+                iconSize: [32, 32],
+                iconAnchor: [16, 32]
+            });
+
+            if (!targetMarker) {
+                targetMarker = L.marker(destCoords, { icon: destIcon }).addTo(map);
+            } else {
+                targetMarker.setLatLng(destCoords);
+            }
+
+            if (currentDriverCoords) {
+                fetch(`https://router.project-osrm.org/route/v1/driving/${currentDriverCoords[1]},${currentDriverCoords[0]};${c.lng},${c.lat}?overview=full&geometries=geojson`)
+                    .then(r => r.json())
+                    .then(res => {
+                        if (res.routes && res.routes[0]) {
+                            const route = res.routes[0];
+                            const coordinates = route.geometry.coordinates.map(pt => [pt[1], pt[0]]);
+
+                            const theme = MAP_THEMES[currentMapTheme] || MAP_THEMES.default;
+                            if (routePolyline) routePolyline.remove();
+                            routePolyline = L.polyline(coordinates, {
+                                color: theme.polyline.color,
+                                weight: theme.polyline.weight,
+                                opacity: theme.polyline.opacity,
+                                dashArray: theme.polyline.dashArray
+                            }).addTo(map);
+
+                            const minTime = Math.round(route.duration / 60);
+                            const kmDist = (route.distance / 1000).toFixed(1);
+
+                            document.getElementById('nav-eta-text').innerText = `Chegada em ~${minTime} min`;
+                            document.getElementById('nav-dist-text').innerText = `${kmDist} km`;
+
+                            if (activeNavOrder && (!activeNavOrder.distanceKm || activeNavOrder.distanceKm !== kmDist)) {
+                                activeNavOrder.distanceKm = kmDist;
+                                const targetKey = activeNavOrder._orderKey || null;
+                                if (targetKey) {
+                                    update(ref(db, `orders/${targetKey}`), {
+                                        distanceKm: kmDist
+                                    }).catch(() => {});
+                                }
+                            }
+
+                            if (!isGoogleNavigationActive) {
+                                map.fitBounds(routePolyline.getBounds(), { padding: [50, 50] });
+                            }
+                        }
+                    });
+            } else {
+                map.setView(destCoords, 16);
+            }
+        }
+    }
+
+    window.confirmDeliveryPayment = async (key) => {
+        if (!confirm("Confirmar a entrega deste pedido?")) return;
+
+        const deliveryConfirmPayload = {
+            status: 'pago',
+            deliveredAt: Date.now(),
+            driverId: currentDriverId,
+            driverName: currentDriverName,
+            deliveryFee: FIXED_DELIVERY_FEE,
+            driverEarning: FIXED_DELIVERY_FEE
+        };
+
+        if (currentDriverCoords && currentDriverCoords.length === 2) {
+            deliveryConfirmPayload.driverLatConfirm = currentDriverCoords[0];
+            deliveryConfirmPayload.driverLngConfirm = currentDriverCoords[1];
+        }
+
+        await update(ref(db, `orders/${key}`), deliveryConfirmPayload);
+
+        triggerCoinRewardAnimation();
+        // Go back to home view
+        document.querySelectorAll('.nav-item')[0].click();
+    };
+
+    // Fast WhatsApp Modals
+    window.openWppModal = (phone, clientName) => {
+        let clean = (phone || '').toString().replace(/\D/g, '');
+        if (clean.startsWith('55') && clean.length >= 12) {
+            clean = clean.substring(2);
+        }
+        activeClientPhone = clean;
+        activeClientName = clientName || 'Cliente';
+        const modal = document.getElementById('modal-wpp-direct');
+        if (modal) modal.style.display = 'flex';
+    };
+
+    window.sendWppDirect = (mode) => {
+        if (!activeClientPhone || activeClientPhone.length < 8) {
+            alert("Número de telefone do cliente não foi informado ou é inválido.");
+            const modal = document.getElementById('modal-wpp-direct');
+            if (modal) modal.style.display = 'none';
+            return;
+        }
+
+        const clientGreeting = activeClientName ? `Olá, ${activeClientName}!` : 'Olá!';
+
+        let text = "";
+        if (mode === 'direta') {
+            text = `${clientGreeting} Sou o(a) entregador(a) ${currentDriverName} do RedLine Delivery! Tudo bem?`;
+        } else if (mode === 'cheguei') {
+            text = `${clientGreeting} Sou o(a) entregador(a) ${currentDriverName} do RedLine Delivery! 🛵💨\n\nJá cheguei no seu endereço com o seu pedido e estou aguardando aqui na frente. Pode vir receber, por gentileza?`;
+        } else if (mode === 'rota') {
+            text = `${clientGreeting} Aqui é o(a) ${currentDriverName} do RedLine Delivery! 📦🚀\n\nSeu pedido acabou de ser coletado e já estou a caminho do seu endereço. Fique atento(a), chego em instantes!`;
+        } else if (mode === 'localizacao') {
+            text = `${clientGreeting} Sou o(a) entregador(a) do RedLine Delivery e já estou com o seu pedido em mãos! 📍🛵\n\nPara que eu consiga chegar até você com total precisão e muito mais rápido, você poderia me enviar a sua localização atual/tempo real aqui pelo WhatsApp, por gentileza? Muito obrigado!`;
+        }
+
+        const url = `https://wa.me/55${activeClientPhone}?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+        const modal = document.getElementById('modal-wpp-direct');
+        if (modal) modal.style.display = 'none';
+    };
+
+    // Feedback Effects
+    function triggerCoinRewardAnimation() {
+        const audio = document.getElementById('audio-coin');
+        if (audio) audio.play().catch(() => {});
+
+        for (let i = 0; i < 12; i++) {
+            const coin = document.createElement('i');
+            coin.className = 'fa-solid fa-coins coin-effect';
+            coin.style.left = `${Math.random() * 80 + 10}vw`;
+            coin.style.bottom = '100px';
+            coin.style.animationDelay = `${Math.random() * 0.3}s`;
+            document.body.appendChild(coin);
+            setTimeout(() => coin.remove(), 1200);
+        }
+    }
+
+    function playPopSound() {
+        const chk = document.getElementById('chk-sound');
+        if (chk && chk.checked) {
+            const a = document.getElementById('audio-pop');
+            if (a) a.play().catch(() => {});
+        }
+    }
+</script>
+</body>
+</html>
