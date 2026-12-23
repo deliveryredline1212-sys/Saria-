@@ -1,0 +1,2757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Adote um Pet - Pinheiro/MA</title>
+
+  <!-- Favicon e Ícone de Canto -->
+  <link rel="icon" type="image/jpeg" href="https://shscuqqqezibwkibhyix.supabase.co/storage/v1/object/public/site/245db3e6-e7d0-4360-a0cb-93ff0fbee58f.jpg" />
+  <link rel="apple-touch-icon" href="https://shscuqqqezibwkibhyix.supabase.co/storage/v1/object/public/site/245db3e6-e7d0-4360-a0cb-93ff0fbee58f.jpg" />
+
+  <!-- Imagem de Carregamento e Prévia do Link (WhatsApp / Redes Sociais) -->
+  <meta property="og:title" content="Adote um Pet - Pinheiro/MA" />
+  <meta property="og:description" content="Cuidando de quem não tem voz em Pinheiro/MA. Adote um pet ou apoie nossa causa!" />
+  <meta property="og:image" content="https://shscuqqqezibwkibhyix.supabase.co/storage/v1/object/public/site/245db3e6-e7d0-4360-a0cb-93ff0fbee58f.jpg" />
+  <meta property="og:image:secure_url" content="https://shscuqqqezibwkibhyix.supabase.co/storage/v1/object/public/site/245db3e6-e7d0-4360-a0cb-93ff0fbee58f.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://shscuqqqezibwkibhyix.supabase.co/storage/v1/object/public/site/245db3e6-e7d0-4360-a0cb-93ff0fbee58f.jpg" />
+
+  <!-- Fonte arredondada estilo Animal Crossing / Cozy UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Firebase SDK para Sincronização em Tempo Real -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <style>
+    :root {
+      --bg-warm: #fdfbf7;
+      --card-bg: #ffffff;
+      --purple: #7e63a8;
+      --purple-dark: #664d8f;
+      --purple-soft: #ede6f6;
+      --purple-light: #f8f5fc;
+      --mint: #4e9b7a;
+      --mint-dark: #3b7b60;
+      --coral: #e07453;
+      --coral-dark: #c45b3c;
+      --brown-text: #4e4039;
+      --brown-light: #8a7971;
+      --sand-border: #ede4d3;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 6px 18px rgba(133, 110, 93, 0.08);
+      --shadow-button: 0 4px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #f7f3ea;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='%238a7971' opacity='0.04'%3E%3Cg transform='translate(16,16) rotate(-12)'%3E%3Cellipse cx='0' cy='4' rx='5' ry='4'/%3E%3Ccircle cx='-4.5' cy='-3' r='1.8'/%3E%3Ccircle cx='-1.5' cy='-5.5' r='1.8'/%3E%3Ccircle cx='2' cy='-5.5' r='1.8'/%3E%3Ccircle cx='5' cy='-3' r='1.8'/%3E%3C/g%3E%3Cg transform='translate(46,46) rotate(18)'%3E%3Cellipse cx='0' cy='4' rx='5' ry='4'/%3E%3Ccircle cx='-5' cy='-3' r='1.8'/%3E%3Ccircle cx='-2' cy='-5.5' r='1.8'/%3E%3Ccircle cx='1.5' cy='-5.5' r='1.8'/%3E%3Ccircle cx='4.5' cy='-3' r='1.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      color: var(--brown-text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* Moldura Celular */
+    .mobile-frame {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-warm);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='%238a7971' opacity='0.03'%3E%3Cg transform='translate(16,16) rotate(-12)'%3E%3Cellipse cx='0' cy='4' rx='5' ry='4'/%3E%3Ccircle cx='-4.5' cy='-3' r='1.8'/%3E%3Ccircle cx='-1.5' cy='-5.5' r='1.8'/%3E%3Ccircle cx='2' cy='-5.5' r='1.8'/%3E%3Ccircle cx='5' cy='-3' r='1.8'/%3E%3C/g%3E%3Cg transform='translate(46,46) rotate(18)'%3E%3Cellipse cx='0' cy='4' rx='5' ry='4'/%3E%3Ccircle cx='-5' cy='-3' r='1.8'/%3E%3Ccircle cx='-2' cy='-5.5' r='1.8'/%3E%3Ccircle cx='1.5' cy='-5.5' r='1.8'/%3E%3Ccircle cx='4.5' cy='-3' r='1.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 35px rgba(78, 64, 57, 0.08);
+    }
+
+    /* Card "Adote um Pet" Harmônico com Borda e Movimento */
+    .header-card-left {
+      align-self: flex-start;
+      margin: 16px 18px 10px 18px;
+      background: #ffffff;
+      border: 2px solid #dec8b3;
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      box-shadow: 0 4px 12px rgba(133, 110, 93, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: floatSubtle 4s ease-in-out infinite;
+    }
+
+    .header-card-left:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: #c9ad94;
+      box-shadow: 0 6px 16px rgba(133, 110, 93, 0.18);
+    }
+
+    .header-profile-img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      border: 2px solid #dec8b3;
+      transition: transform 0.3s ease;
+    }
+
+    .header-card-left:hover .header-profile-img {
+      transform: rotate(8deg) scale(1.08);
+    }
+
+    .header-card-left:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 2px 4px rgba(133, 110, 93, 0.1);
+    }
+
+    .header-card-left h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--brown-text);
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Botão Entrar no Grupo com Borda Definida e Animação */
+    .group-btn-container {
+      margin: 0 18px 14px 18px;
+    }
+
+    .group-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 2px solid #dec8b3;
+      border-radius: var(--radius-md);
+      padding: 11px 15px;
+      text-decoration: none;
+      color: var(--brown-text);
+      box-shadow: 0 4px 12px rgba(133, 110, 93, 0.1);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .group-btn:hover {
+      transform: translateY(-2px);
+      border-color: #2ecc71;
+      box-shadow: 0 6px 18px rgba(46, 204, 113, 0.18);
+    }
+
+    .group-btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    @keyframes floatSubtle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .group-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .group-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .group-status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--brown-light);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #2ecc71;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+      70% { box-shadow: 0 0 0 6px rgba(46, 204, 113, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+    }
+
+    .group-badge-action {
+      background: var(--purple-light);
+      color: var(--purple-dark);
+      padding: 5px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Conteúdo Principal */
+    .main-content {
+      flex: 1;
+      padding: 0 18px 20px 18px;
+      overflow-y: auto;
+    }
+
+    .page-section {
+      display: none;
+      animation: popIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Botão Sutil de Voltar */
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eee4d4;
+      color: var(--brown-text);
+      border: none;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
+      transition: all 0.1s ease;
+    }
+
+    .btn-back:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    /* Banner com Gatinhos e Transição Suave */
+    .cozy-banner-container {
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 2px solid var(--sand-border);
+      box-shadow: var(--shadow-soft);
+      background: #ffffff;
+      position: relative;
+    }
+
+    .cozy-banner-img {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.6s ease-in-out;
+    }
+
+    .cozy-banner-img.fade-out {
+      opacity: 0.15;
+    }
+
+    .cozy-banner-caption {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--brown-text);
+      text-align: center;
+      background: #fffdf9;
+    }
+
+    /* Grade de Botões Brancos, Simétricos e Alinhados */
+    .square-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .btn-square {
+      background: #ffffff !important;
+      color: var(--brown-text);
+      border: 2px solid #e5d7c8 !important;
+      border-radius: var(--radius-md);
+      height: 116px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(133, 110, 93, 0.08);
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      gap: 8px;
+    }
+
+    .btn-square:hover {
+      border-color: #cbb9a7 !important;
+      box-shadow: 0 6px 14px rgba(133, 110, 93, 0.12);
+    }
+
+    .btn-square:active {
+      transform: scale(0.98);
+      box-shadow: 0 2px 4px rgba(133, 110, 93, 0.1);
+    }
+
+    .btn-square-full {
+      grid-column: span 2;
+      height: auto !important;
+      min-height: 54px;
+      flex-direction: row !important;
+      justify-content: center;
+      gap: 12px !important;
+      padding: 12px 20px !important;
+    }
+
+    .btn-square img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-square-full img {
+      width: 28px !important;
+      height: 28px !important;
+    }
+
+    .btn-square:hover img {
+      transform: scale(1.08);
+    }
+
+    .btn-square .icon {
+      font-size: 2.1rem;
+      line-height: 1;
+    }
+
+    .btn-square .label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Grade de Polaroids com Efeito Inclinado */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 12px;
+      margin-top: 14px;
+      padding-bottom: 10px;
+    }
+
+    .polaroid-card {
+      background: #ffffff;
+      padding: 10px 10px 14px 10px;
+      border-radius: 14px;
+      border: 2px solid #e8dbcb;
+      box-shadow: 0 8px 18px rgba(133, 110, 93, 0.13);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .polaroid-card:nth-child(odd) {
+      transform: rotate(-2.2deg);
+    }
+
+    .polaroid-card:nth-child(even) {
+      transform: rotate(2.4deg);
+    }
+
+    .polaroid-card:nth-child(3n) {
+      transform: rotate(-1.5deg);
+    }
+
+    .polaroid-card:nth-child(4n) {
+      transform: rotate(1.8deg);
+    }
+
+    .polaroid-card:hover {
+      transform: translateY(-8px) scale(1.05) rotate(0deg) !important;
+      box-shadow: 0 16px 30px rgba(133, 110, 93, 0.22);
+      border-color: var(--purple);
+      z-index: 5;
+    }
+
+    .polaroid-card:active {
+      transform: scale(0.96) rotate(0deg) !important;
+      box-shadow: 0 4px 10px rgba(133, 110, 93, 0.15);
+    }
+
+    .polaroid-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: #f7efe4;
+    }
+
+    .polaroid-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--brown-text);
+      margin-top: 8px;
+    }
+
+    .polaroid-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--purple);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Cards e Containers */
+    .cozy-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(138, 121, 113, 0.14);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-wide {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-button);
+      margin-bottom: 10px;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-wide:active {
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-coral {
+      background: linear-gradient(135deg, #ff7043 0%, #e64a19 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 14px rgba(230, 74, 25, 0.3);
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #9b84c4 0%, #836ba9 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 14px rgba(131, 107, 169, 0.28);
+    }
+
+    .btn-mint {
+      background: linear-gradient(135deg, #43a047 0%, #2e7d32 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 14px rgba(46, 125, 50, 0.3);
+    }
+
+    /* Botões Dinâmicos da Ração (+1kg e -1kg) */
+    .btn-kilo-minus {
+      background: #fbf5ed !important;
+      color: #5c4333 !important;
+      border: 2px solid #decebc !important;
+      font-size: 1.1rem !important;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 10px rgba(133, 110, 93, 0.1) !important;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .btn-kilo-minus:hover {
+      background: #f3e6d5 !important;
+      transform: translateY(-2px);
+    }
+
+    .btn-kilo-plus {
+      background: linear-gradient(135deg, #a48ecc 0%, #8a71b4 100%) !important;
+      color: #ffffff !important;
+      border: 2px solid #7c62a5 !important;
+      font-size: 1.1rem !important;
+      font-weight: 700 !important;
+      box-shadow: 0 6px 18px rgba(138, 113, 180, 0.35) !important;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: pulseGlow 2.5s infinite;
+    }
+
+    .btn-kilo-plus:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 8px 22px rgba(138, 113, 180, 0.45) !important;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 4px 14px rgba(138, 113, 180, 0.28); }
+      50% { box-shadow: 0 6px 22px rgba(138, 113, 180, 0.45); }
+    }
+
+    @keyframes boxBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(0.96) rotate(-1.5deg); }
+      60% { transform: scale(1.03) rotate(1.5deg); }
+      80% { transform: scale(0.99); }
+      100% { transform: scale(1); }
+    }
+
+    .box-animated-hit {
+      animation: boxBounce 0.35s ease-out;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(50, 40, 35, 0.6);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff !important;
+      border: 2.5px solid #dec8b3;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 360px;
+      padding: 18px;
+      box-shadow: 0 12px 35px rgba(50, 40, 35, 0.28);
+      animation: popIn 0.2s ease-out;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--sand-border);
+      margin-bottom: 12px;
+    }
+
+    .modal-info-list {
+      background: #ffffff;
+      border: 2px solid var(--sand-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 12px 0 16px 0;
+    }
+
+    .modal-info-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--sand-border);
+      font-size: 0.88rem;
+    }
+
+    .modal-info-item:last-child {
+      border-bottom: none;
+    }
+
+    .modal-info-label {
+      font-weight: 700;
+      color: var(--brown-light);
+    }
+
+    .modal-info-val {
+      font-weight: 700;
+      color: var(--brown-text);
+      text-align: right;
+    }
+
+    /* Caixa Apoiar */
+    .pix-box {
+      background: #ffffff;
+      border: 1px solid rgba(138, 121, 113, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .qr-placeholder {
+      width: 140px;
+      height: 140px;
+      background: #ffffff;
+      border: 1px solid var(--sand-border);
+      border-radius: var(--radius-md);
+      margin: 10px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .pix-code-display {
+      background: #faf6ee;
+      border: 1px solid var(--sand-border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--brown-text);
+      letter-spacing: 0.5px;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+
+    /* Transparência */
+    .transparency-balance {
+      background: #edfcf8;
+      border: 2px solid #b7ede1;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 2px dashed var(--sand-border);
+    }
+
+    .badge-in {
+      background: #def7ec;
+      color: #03543f;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-out {
+      background: #fde8e8;
+      color: #9b1c1c;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* Rodapé Estilo Cozy */
+    .cozy-footer {
+      text-align: center;
+      padding: 24px 18px 24px 18px;
+      font-size: 0.82rem;
+      color: var(--brown-light);
+      border-top: 2px dashed var(--sand-border);
+      margin-top: 10px;
+    }
+
+    .footer-paw {
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      opacity: 0.7;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: var(--brown-text);
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 1200;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Menu de Escolha de Doação */
+    .btn-donate-choice {
+      background: #ffffff;
+      border: 1px solid rgba(138, 121, 113, 0.14);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      color: var(--brown-text);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.06);
+      transition: transform 0.1s ease, border-color 0.15s ease;
+      gap: 4px;
+    }
+
+    .btn-donate-choice:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .btn-donate-choice .choice-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--brown-text);
+    }
+
+    .btn-donate-choice .choice-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--brown-light);
+    }
+
+    .donate-view {
+      display: none;
+      animation: popIn 0.22s ease-out;
+    }
+
+    .donate-view.active {
+      display: block;
+    }
+
+    /* Caixa de Papelão 3D Real com Física */
+    .real-box-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      height: 185px;
+      margin: 14px auto 10px auto;
+      perspective: 700px;
+      user-select: none;
+    }
+
+    .box-back-flap {
+      position: absolute;
+      top: 2px;
+      left: 18px;
+      right: 18px;
+      height: 34px;
+      background: #c38c55;
+      border: 2px solid #9c6838;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      transform: perspective(300px) rotateX(25deg);
+      transform-origin: bottom;
+      z-index: 1;
+      box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .box-interior {
+      position: absolute;
+      top: 24px;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      background: #87552b;
+      border: 2px solid #6b3f1c;
+      border-radius: 0 0 12px 12px;
+      box-shadow: inset 0 20px 28px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .box-front {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 0;
+      height: 42px;
+      background: linear-gradient(180deg, #d8a068 0%, #b88048 100%);
+      border: 2px solid #8e5a2b;
+      border-radius: 0 0 14px 14px;
+      z-index: 4;
+      box-shadow: 0 8px 18px rgba(78, 64, 57, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .box-front-flap {
+      position: absolute;
+      top: -14px;
+      left: 14px;
+      right: 14px;
+      height: 15px;
+      background: #c58d56;
+      border: 2px solid #8e5a2b;
+      border-top: none;
+      border-radius: 0 0 5px 5px;
+      transform: perspective(200px) rotateX(-22deg);
+      transform-origin: top;
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.12);
+    }
+
+    .box-tape {
+      background: rgba(250, 243, 230, 0.92);
+      border: 1px dashed #b08d6d;
+      padding: 2px 10px;
+      border-radius: 3px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #634327;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      transform: rotate(-1deg);
+    }
+
+    .kilo-box-empty {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #f1ebd9;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 3;
+    }
+
+    .sack-physics-item {
+      position: absolute;
+      width: 52px;
+      height: 64px;
+      object-fit: contain;
+      pointer-events: none;
+      will-change: transform;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+      z-index: 3;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mensagem Toast -->
+  <div id="toast" class="toast">Chave copiada com sucesso!</div>
+
+  <!-- MODAL DE INFORMAÇÕES DO ANIMAL (Ao Tocar no Polaroid) -->
+  <div id="petModal" class="modal-overlay" onclick="closeModalOnBg(event)">
+    <div class="modal-card">
+      <img id="modalImg" src="" alt="Pet" class="modal-img" />
+      <h2 id="modalName" style="font-size: 1.3rem; margin-bottom: 2px;"></h2>
+      <p id="modalCategory" style="font-size: 0.85rem; color: var(--brown-light);"></p>
+
+      <div class="modal-info-list">
+        <div class="modal-info-item">
+          <span class="modal-info-label">Sexo:</span>
+          <span class="modal-info-val" id="modalSex"></span>
+        </div>
+        <div class="modal-info-item">
+          <span class="modal-info-label">Idade:</span>
+          <span class="modal-info-val" id="modalAge"></span>
+        </div>
+        <div class="modal-info-item">
+          <span class="modal-info-label">Cor:</span>
+          <span class="modal-info-val" id="modalColor"></span>
+        </div>
+        <div class="modal-info-item">
+          <span class="modal-info-label">Temperamento:</span>
+          <span class="modal-info-val" id="modalTemperament"></span>
+        </div>
+      </div>
+
+      <button id="modalAdoptBtn" class="btn-wide btn-purple">
+        Adotar via WhatsApp
+      </button>
+
+      <button class="btn-wide" style="background:#ede4d3; color:var(--brown-text); margin-bottom:0;" onclick="closeModal()">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL ADMIN PRINCIPAL: DUAS SELEÇÕES (PETS OU DOAÇÕES & CONTAS) -->
+  <div id="adminModal" class="modal-overlay" onclick="closeAdminModalOnBg(event)">
+    <div class="modal-card" style="max-width: 400px; max-height: 92vh; overflow-y: auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1.5px dashed var(--sand-border); padding-bottom:8px;">
+        <h2 style="font-size: 1.15rem; color: var(--purple-dark); display:flex; align-items:center; gap:6px;">
+          ⚙️ Painel do Administrador
+        </h2>
+        <button type="button" onclick="closeAdminModal()" style="background:none; border:none; font-size:1.4rem; color:var(--brown-light); cursor:pointer; line-height:1;">×</button>
+      </div>
+
+      <!-- SELETOR DE ABAS DO ADMIN (PETS, DESAPARECIDOS, DOAÇÕES) -->
+      <div style="display:grid; grid-template-columns: 1fr 1.1fr 1.1fr; gap:6px; margin-bottom:14px;">
+        <button type="button" id="adminTabBtnPets" onclick="switchAdminTab('pets')" style="padding:9px 4px; border-radius:12px; border:2px solid var(--purple); background:var(--purple); color:#fff; font-weight:700; font-size:0.75rem; cursor:pointer; transition:all 0.2s;">
+          🐾 Adoção
+        </button>
+        <button type="button" id="adminTabBtnMissing" onclick="switchAdminTab('missing')" style="padding:9px 4px; border-radius:12px; border:2px solid #dec8b3; background:#fffdf9; color:var(--brown-text); font-weight:700; font-size:0.75rem; cursor:pointer; transition:all 0.2s;">
+          🔍 Desaparecidos
+        </button>
+        <button type="button" id="adminTabBtnDonations" onclick="switchAdminTab('donations')" style="padding:9px 4px; border-radius:12px; border:2px solid #dec8b3; background:#fffdf9; color:var(--brown-text); font-weight:700; font-size:0.75rem; cursor:pointer; transition:all 0.2s; position:relative;">
+          💰 Contas
+          <span id="adminPendingBadge" style="display:none; position:absolute; top:-5px; right:-3px; background:#e07453; color:#fff; font-size:0.65rem; padding:2px 5px; border-radius:10px; font-weight:800;">0</span>
+        </button>
+      </div>
+
+      <!-- ABA 1: GERENCIAR PETS -->
+      <div id="adminSectionPets" style="display:block;">
+        <!-- FORMULÁRIO DE NOVO PET -->
+        <div style="background:#ffffff; border:1.5px solid var(--sand-border); border-radius:var(--radius-md); padding:14px; margin-bottom:14px;">
+          <span style="font-size:0.75rem; font-weight:700; color:var(--purple); text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:8px;">+ Adicionar Novo Amiguinho</span>
+
+          <div style="margin-bottom:8px;">
+            <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">Foto do Pet</label>
+            <input type="file" id="adminPetImgFile" accept="image/*" style="width:100%; font-size:0.78rem; color:var(--brown-text);" />
+            <span id="adminUploadStatus" style="font-size:0.7rem; color:var(--mint-dark); font-weight:700; display:block; margin-top:3px;"></span>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">Nome do Pet</label>
+            <input type="text" id="adminPetName" placeholder="Ex: Pipoca" style="width:100%; padding:8px 10px; border:1.5px solid var(--sand-border); border-radius:8px; font-size:0.85rem; outline:none;" />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">Espécie / Tipo</label>
+              <input type="text" id="adminPetCategory" placeholder="Ex: Gatinho para Adoção" style="width:100%; padding:8px 10px; border:1.5px solid var(--sand-border); border-radius:8px; font-size:0.82rem; outline:none;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">Sexo</label>
+              <select id="adminPetSex" style="width:100%; padding:8px 10px; border:1.5px solid var(--sand-border); border-radius:8px; font-size:0.82rem; outline:none; background:#fff;">
+                <option value="Macho">Macho</option>
+                <option value="Fêmea">Fêmea</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">Idade</label>
+              <input type="text" id="adminPetAge" placeholder="Ex: 5 meses" style="width:100%; padding:8px 10px; border:1.5px solid var(--sand-border); border-radius:8px; font-size:0.82rem; outline:none;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">Cor</label>
+              <input type="text" id="adminPetColor" placeholder="Ex: Rajadinho" style="width:100%; padding:8px 10px; border:1.5px solid var(--sand-border); border-radius:8px; font-size:0.82rem; outline:none;" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">Temperamento / Descrição</label>
+            <input type="text" id="adminPetTemperament" placeholder="Ex: Brincalhão, dócil e carinhoso" style="width:100%; padding:8px 10px; border:1.5px solid var(--sand-border); border-radius:8px; font-size:0.85rem; outline:none;" />
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">WhatsApp da Dona / Protetor(a)</label>
+            <input type="text" id="adminPetPhone" placeholder="Ex: 559881045367 (com DDD)" style="width:100%; padding:8px 10px; border:1.5px solid var(--sand-border); border-radius:8px; font-size:0.85rem; outline:none;" />
+          </div>
+
+          <button id="adminAddPetBtn" type="button" class="btn-wide btn-purple" style="margin-bottom:0;" onclick="adminSaveNewPet()">
+            + Salvar e Publicar Pet
+          </button>
+        </div>
+
+        <!-- LISTA DE PETS CADASTRADOS (ORDENAR E EXCLUIR) -->
+        <div style="background:#ffffff; border:1.5px solid var(--sand-border); border-radius:var(--radius-md); padding:14px; margin-bottom:12px;">
+          <span style="font-size:0.75rem; font-weight:700; color:var(--brown-text); text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:10px;">Ordem dos Pets em Exibição</span>
+          <div id="adminPetsList" style="display:flex; flex-direction:column; gap:8px;">
+            <!-- Carregado via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA DESAPARECIDOS: ADICIONAR E GERENCIAR PETS PROCURA-SE -->
+      <div id="adminSectionMissing" style="display:none;">
+        <div style="background:#ffffff; border:1.5px solid var(--sand-border); border-radius:var(--radius-md); padding:14px; margin-bottom:14px;">
+          <span style="font-size:0.75rem; font-weight:700; color:#c0392b; text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:8px;">🚨 Cadastrar Pet Desaparecido</span>
+
+          <div style="margin-bottom:8px;">
+            <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">Foto do Pet</label>
+            <input type="file" id="adminMissingImgFile" accept="image/*" style="width:100%; font-size:0.78rem; color:var(--brown-text);" />
+            <span id="adminMissingUploadStatus" style="font-size:0.7rem; color:var(--mint-dark); font-weight:700; display:block; margin-top:3px;"></span>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">Nome do Pet</label>
+            <input type="text" id="adminMissingName" placeholder="Ex: Bob / Mel" style="width:100%; padding:8px 10px; border:1.5px solid var(--sand-border); border-radius:8px; font-size:0.85rem; outline:none;" />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">Nome da Tutora / Dono</label>
+              <input type="text" id="adminMissingOwner" placeholder="Ex: Maria Clara" style="width:100%; padding:8px 10px; border:1.5px solid var(--sand-border); border-radius:8px; font-size:0.82rem; outline:none;" />
+            </div>
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">Bairro / Local visto</label>
+              <input type="text" id="adminMissingLocation" placeholder="Ex: Centro / Antena" style="width:100%; padding:8px 10px; border:1.5px solid var(--sand-border); border-radius:8px; font-size:0.82rem; outline:none;" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.75rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:3px;">WhatsApp da Dono(a) para contato</label>
+            <input type="text" id="adminMissingPhone" placeholder="Ex: 5598999999999 (com DDD)" style="width:100%; padding:8px 10px; border:1.5px solid var(--sand-border); border-radius:8px; font-size:0.85rem; outline:none;" />
+          </div>
+
+          <button id="adminAddMissingBtn" type="button" class="btn-wide" style="background:linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color:#fff; border:none; margin-bottom:0;" onclick="adminSaveNewMissingPet()">
+            🚨 Publicar no Mural de Desaparecidos
+          </button>
+        </div>
+
+        <div style="background:#ffffff; border:1.5px solid var(--sand-border); border-radius:var(--radius-md); padding:14px; margin-bottom:12px;">
+          <span style="font-size:0.75rem; font-weight:700; color:var(--brown-text); text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:10px;">Desaparecidos Cadastrados</span>
+          <div id="adminMissingPetsList" style="display:flex; flex-direction:column; gap:8px;">
+            <!-- Carregado via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 2: GERENCIAR DOAÇÕES, CONFIRMAR DOAÇÕES E CONTAS -->
+      <div id="adminSectionDonations" style="display:none;">
+
+        <!-- 1. SALDO ATUAL DO PROJETO -->
+        <div style="background:#edfcf8; border:2px solid #b7ede1; border-radius:var(--radius-md); padding:12px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:0.75rem; font-weight:800; color:var(--mint-dark); text-transform:uppercase;">Saldo Atual em Caixa</span>
+            <button type="button" onclick="adminEditBalancePrompt()" style="background:#3b7b60; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:0.7rem; font-weight:700; cursor:pointer;">
+              ✏️ Ajustar Saldo
+            </button>
+          </div>
+          <div id="adminCurrentBalanceVal" style="font-size:1.45rem; font-weight:800; color:var(--brown-text);">R$ 0,00</div>
+        </div>
+
+        <!-- 2. DOAÇÕES PENDENTES (DO APOIAR) -->
+        <div style="background:#ffffff; border:2px solid #dec8b3; border-radius:var(--radius-md); padding:12px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:0.75rem; font-weight:800; color:var(--coral-dark); text-transform:uppercase; letter-spacing:0.5px;">
+              ⏳ Doações Pendentes (Aprovar / Recusar)
+            </span>
+          </div>
+          <div id="adminPendingDonationsList" style="display:flex; flex-direction:column; gap:8px;">
+            <!-- Carregado via JS do Firebase -->
+          </div>
+        </div>
+
+        <!-- 3. ADICIONAR ENTRADA OU SAÍDA MANUALMENTE -->
+        <div style="background:#ffffff; border:1.5px solid var(--sand-border); border-radius:var(--radius-md); padding:12px; margin-bottom:14px;">
+          <span style="font-size:0.75rem; font-weight:800; color:var(--purple); text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:8px;">+ Novo Lançamento em Contas</span>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.7rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:2px;">Tipo</label>
+              <select id="adminManualTransType" style="width:100%; padding:7px; border:1.5px solid var(--sand-border); border-radius:6px; font-size:0.8rem; background:#fff;">
+                <option value="in">Entrada (+) Doação</option>
+                <option value="out">Saída (-) Gasto/Ração</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.7rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:2px;">Valor (R$)</label>
+              <input type="number" id="adminManualTransAmount" placeholder="Ex: 50.00" step="0.01" style="width:100%; padding:7px; border:1.5px solid var(--sand-border); border-radius:6px; font-size:0.8rem; outline:none;" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label style="font-size:0.7rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:2px;">Título / Doador</label>
+            <input type="text" id="adminManualTransTitle" placeholder="Ex: Doação Pix - João / Ração 15kg" style="width:100%; padding:7px; border:1.5px solid var(--sand-border); border-radius:6px; font-size:0.8rem; outline:none;" />
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label style="font-size:0.7rem; font-weight:700; color:var(--brown-text); display:block; margin-bottom:2px;">Subtítulo / Descrição</label>
+            <input type="text" id="adminManualTransSubtitle" placeholder="Ex: Apoio comunitário / Castração" style="width:100%; padding:7px; border:1.5px solid var(--sand-border); border-radius:6px; font-size:0.8rem; outline:none;" />
+          </div>
+
+          <button type="button" class="btn-wide btn-purple" style="margin-bottom:0; padding:10px;" onclick="adminSaveManualTransaction()">
+            + Lançar no Contas
+          </button>
+        </div>
+
+        <!-- 4. LISTA DE LANÇAMENTOS CONFIRMADOS NO CONTAS -->
+        <div style="background:#ffffff; border:1.5px solid var(--sand-border); border-radius:var(--radius-md); padding:12px; margin-bottom:12px;">
+          <span style="font-size:0.75rem; font-weight:800; color:var(--brown-text); text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:8px;">
+            Histórico Confirmado em Contas
+          </span>
+          <div id="adminConfirmedTransList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
+            <!-- Carregado via JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <button type="button" class="btn-wide" style="background:#ede4d3; color:var(--brown-text); margin-bottom:0; margin-top:6px;" onclick="closeAdminModal()">
+        Fechar Painel
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-frame">
+    <!-- Card "Adote um Pet" com Identificação de Cidade Integrada (Toque 3x para Painel Admin) -->
+    <div class="header-card-left" onclick="handleHeaderCardClick()">
+      <img src="https://shscuqqqezibwkibhyix.supabase.co/storage/v1/object/public/site/245db3e6-e7d0-4360-a0cb-93ff0fbee58f.jpg" alt="Logo ONG" class="header-profile-img" />
+      <div>
+        <h1>Adote um Pet</h1>
+        <span style="font-size: 0.74rem; font-weight: 700; color: var(--brown-light); display: block; margin-top: -2px;">Pinheiro - Maranhão</span>
+      </div>
+    </div>
+
+    <!-- Botão de Entrar no Grupo com Indicador Online -->
+    <div class="group-btn-container">
+      <a href="https://chat.whatsapp.com/99999999" target="_blank" class="group-btn">
+        <div class="group-info">
+          <span class="group-title">Entrar no Grupo</span>
+          <span class="group-status">
+            <span class="pulse-dot"></span>
+            Somos atualmente 336 Membros
+          </span>
+        </div>
+        <span class="group-badge-action">Participar</span>
+      </a>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- PÁGINA 1: INÍCIO (COM MURAL DE PETS INTEGRADO) -->
+      <section id="page-home" class="page-section active">
+
+        <!-- Banner Dinâmico com Rotação a cada 6s -->
+        <div class="cozy-banner-container">
+          <img 
+            id="mainBannerImg"
+            src="https://cobasiblog.blob.core.windows.net/production-ofc/2021/08/Gato-abandonado-o-que-fazer-quando-encontrar-um-1.jpg.jpg" 
+            alt="Pet resgatado" 
+            class="cozy-banner-img" 
+          />
+          <div class="cozy-banner-caption">
+            "Cuidando de quem não tem voz em Pinheiro."
+          </div>
+        </div>
+
+        <!-- Grade de Botões Organizada e Alinhada -->
+        <div class="square-grid">
+          <button class="btn-square" onclick="scrollToPets()">
+            <img src="https://img.icons8.com/?size=80&id=0tcDYKOZbJsW&format=png" alt="Quero Adotar" />
+            <span class="label">Quero Adotar</span>
+          </button>
+
+          <button class="btn-square" onclick="goToPage('donate')">
+            <img src="https://img.icons8.com/?size=80&id=s6qCmDA9s4w6&format=png" alt="Apoiar" />
+            <span class="label">Apoiar</span>
+          </button>
+
+          <button class="btn-square" onclick="goToPage('transparency')">
+            <img src="https://img.icons8.com/?size=80&id=zceGtdSd7VGT&format=png" alt="Contas" />
+            <span class="label">Contas</span>
+          </button>
+
+          <button class="btn-square" onclick="goToPage('contact')">
+            <img src="https://img.icons8.com/?size=80&id=nOdzgnLuUCGn&format=png" alt="Contato" />
+            <span class="label">Contato</span>
+          </button>
+
+          <button class="btn-square btn-square-full" onclick="contactWhatsApp('Olá! Gostaria de colocar um pet para adoção responsável.')">
+            <img src="https://img.icons8.com/?size=80&id=ptFAnHq1YxDk&format=png" alt="Quero Pôr para Adoção" style="width: 32px; height: 32px;" />
+            <span class="label">Quero Pôr para Adoção</span>
+          </button>
+        </div>
+
+        <!-- MURAL DE PETS DISPONÍVEIS -->
+        <div id="mural-pets" style="text-align: center; margin-top: 10px; scroll-margin-top: 14px;">
+          <h2 style="font-size: 1.25rem;">Amiguinhos para Adoção</h2>
+          <p style="font-size: 0.82rem; color: var(--brown-light);">Toque na foto para ver todos os detalhes</p>
+        </div>
+
+        <!-- Grade de Fotos Polaroid (Inclinadas) -->
+        <div class="polaroid-grid" id="polaroidGrid">
+          <!-- Os 6 animais são renderizados automaticamente via JavaScript -->
+        </div>
+
+        <!-- MURAL DE ANIMAIS DESAPARECIDOS (PROCURA-SE) -->
+        <div id="muralDesaparecidosContainer" style="margin-top: 28px;">
+          <div style="text-align: center; margin-bottom: 12px;">
+            <div style="display: inline-flex; align-items: center; gap: 6px; background: #fde8e8; border: 1.5px solid #f8b4b4; padding: 4px 14px; border-radius: 20px;">
+              <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#e74c3c; animation: pulse 1.5s infinite;"></span>
+              <span style="font-size: 0.78rem; font-weight: 8xl; color: #c0392b; letter-spacing: 0.5px; text-transform: uppercase;">Mural de Desaparecidos</span>
+            </div>
+            <h3 style="font-size: 1.15rem; color: var(--brown-text); margin-top: 6px;">Ajude a Encontrar</h3>
+            <p style="font-size: 0.8rem; color: var(--brown-light);">Toque na foto para avisar diretamente à dona</p>
+          </div>
+
+          <!-- Grade Dinâmica com até 3 polaroids e transição slider -->
+          <div id="missingPolaroidsGrid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; transition: opacity 0.4s ease-in-out;">
+            <!-- Renderizado via JS -->
+          </div>
+
+          <div id="missingSliderIndicator" style="display: none; justify-content: center; gap: 5px; margin-top: 10px;">
+            <!-- Pontos indicadores do slider -->
+          </div>
+        </div>
+
+        <!-- SEÇÃO: SOBRE O PROJETO (INFORMAÇÕES DO DOCUMENTO/PDF) -->
+        <div class="cozy-card" style="margin-top: 26px;">
+          <h3 style="font-size: 1.15rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            Sobre Nossa Causa
+          </h3>
+          <p style="font-size: 0.88rem; line-height: 1.5; color: var(--brown-text); margin-bottom: 10px;">
+            Somos um coletivo de <strong>protetores voluntários em Pinheiro (Maranhão)</strong>. Não possuímos apoio governamental fixo nem fins lucrativos; tudo nasce da união da nossa comunidade para salvar vidas.
+          </p>
+          <div style="background: #fffdf9; border: 2px dashed var(--sand-border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 10px; font-size: 0.84rem; line-height: 1.45; color: var(--brown-text);">
+            <strong>Nossas Ações:</strong> Resgate de animais abandonados ou feridos, custeio de mutirões de castração, vacinação, organização de lares temporários e fornecimento de ração para animais comunitários e famílias carentes.
+          </div>
+          <p style="font-size: 0.84rem; line-height: 1.45; color: var(--brown-light);">
+            Nosso compromisso é com o acolhimento, a posse responsável e a <strong>transparência total</strong>: cada centavo arrecadado é revertido com carinho para o bem-estar animal.
+          </p>
+        </div>
+
+      </section>
+
+      <!-- PÁGINA 2: APOIAR / DOAÇÃO -->
+      <section id="page-donate" class="page-section">
+
+        <!-- TELA INICIAL DE ESCOLHA (3 BOTÕES) -->
+        <div id="donate-view-menu" class="donate-view active">
+          <button class="btn-back" onclick="goToPage('home')">← Voltar ao Início</button>
+
+          <div class="cozy-card" style="text-align: center;">
+            <h2 style="font-size: 1.2rem; margin-bottom: 6px;">Como Você Deseja Apoiar?</h2>
+            <p style="font-size: 0.84rem; color: var(--brown-light); margin-bottom: 18px;">
+              Escolha uma das opções abaixo para fazer a diferença:
+            </p>
+
+            <button class="btn-wide btn-donate-choice" onclick="openDonateView('resgatados')">
+              <span class="choice-title">Apoie Nossos Resgatados</span>
+              <span class="choice-sub">Doação financeira via Chave Pix e QR Code</span>
+            </button>
+
+            <button class="btn-wide btn-donate-choice" onclick="openDonateView('racao')">
+              <span class="choice-title">Apoie na Ração</span>
+              <span class="choice-sub">Adicione quilos de ração (R$ 14 / kg) na caixinha</span>
+            </button>
+
+            <button class="btn-wide btn-donate-choice" onclick="openDonateView('itens')">
+              <span class="choice-title">Doação de Itens</span>
+              <span class="choice-sub">Rações físicas, medicamentos e materiais</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. EXIBIÇÃO: APOIE NOSSOS RESGATADOS (PIX) -->
+        <div id="donate-view-resgatados" class="donate-view">
+          <button class="btn-back" onclick="openDonateView('menu')">← Escolher Outra Opção</button>
+
+          <div class="pix-box">
+            <span style="font-size:0.75rem; font-weight:700; color:var(--coral-dark); background:#fdf2ec; padding:4px 12px; border-radius:12px;">Gesto de Carinho</span>
+            <h2 style="font-size: 1.2rem; margin: 10px 0 4px 0;">Apoie Nossos Resgatados</h2>
+            <p style="font-size: 0.85rem; color: var(--brown-light); margin-bottom: 12px;">
+              Cada pequena contribuição se transforma em um pratinho cheio de ração, vacinas e dignidade.
+            </p>
+
+            <div class="qr-placeholder">
+              <img 
+                src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/QR_code_for_mobile_English_Wikipedia.svg/1280px-QR_code_for_mobile_English_Wikipedia.svg.png" 
+                alt="QR Code Pix" 
+                style="width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 6px;" 
+              />
+            </div>
+
+            <div class="pix-code-display" id="pixKey">349234923492349943281938291238PIXTESTE21882318OI1LUAATUDOBOM0002223</div>
+
+            <div style="margin: 12px 0; text-align: left; background: #faf6ee; border: 1px solid var(--sand-border); border-radius: var(--radius-sm); padding: 12px;">
+              <label for="donorName" style="font-size: 0.8rem; font-weight: 700; color: var(--brown-text); display: block; margin-bottom: 6px;">
+                Nome do Doador:
+              </label>
+              <input 
+                type="text" 
+                id="donorName" 
+                placeholder="Digite seu nome para prestação" 
+                style="width: 100%; padding: 10px 12px; border: 1px solid var(--sand-border); border-radius: 8px; font-size: 0.85rem; outline: none; margin-bottom: 8px; background: #ffffff; color: var(--brown-text);"
+              />
+              <label for="donorAmount" style="font-size: 0.8rem; font-weight: 700; color: var(--brown-text); display: block; margin-bottom: 4px;">
+                Valor Doado (R$):
+              </label>
+              <input 
+                type="number" 
+                id="donorAmount" 
+                placeholder="Ex: 25.00" 
+                step="0.01"
+                min="1"
+                style="width: 100%; padding: 10px 12px; border: 1px solid var(--sand-border); border-radius: 8px; font-size: 0.85rem; outline: none; margin-bottom: 8px; background: #ffffff; color: var(--brown-text);"
+              />
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 700; color: var(--brown-light); cursor: pointer;">
+                <input type="checkbox" id="anonCheck" onchange="handleAnonCheck(this)" style="accent-color: var(--coral); width: 16px; height: 16px; cursor: pointer;" />
+                Marcar como doação anônima
+              </label>
+            </div>
+
+            <button class="btn-wide btn-purple" onclick="copyPix()">
+              Copiar Chave Pix
+            </button>
+
+            <button class="btn-wide" style="background: #25d366; color: #ffffff; margin-bottom: 0;" onclick="confirmDonationWhatsApp()">
+              Confirmar Doação via WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. EXIBIÇÃO: APOIE NA RAÇÃO -->
+        <div id="donate-view-racao" class="donate-view">
+          <button class="btn-back" onclick="openDonateView('menu')">← Escolher Outra Opção</button>
+
+          <div class="cozy-card">
+            <h3 style="font-size: 1.05rem; margin-bottom: 4px; text-align: center;">Alimente um Acolhido</h3>
+            <p style="font-size: 0.82rem; color: var(--brown-light); margin-bottom: 10px; text-align: center;">
+              Cada 1 kg de ração custa <strong>R$ 14,00</strong>. Adicione quilos e veja a caixa encher!
+            </p>
+
+            <!-- Caixa de Papelão 3D -->
+            <div class="real-box-wrapper">
+              <div class="box-back-flap"></div>
+              <div id="boxInterior" class="box-interior">
+                <span id="kiloBoxEmpty" class="kilo-box-empty">Caixa vazia. Adicione ração!</span>
+              </div>
+              <div class="box-front">
+                <div class="box-front-flap"></div>
+                <div class="box-tape">Doação de Ração 🐾</div>
+              </div>
+            </div>
+
+            <!-- APENAS OS DOIS BOTÕES SIMÉTRICOS VIBRANTES -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 14px 0;">
+              <button type="button" class="btn-wide btn-kilo-minus" style="margin: 0;" onclick="removeKilo()">
+                - 1 kg
+              </button>
+              <button type="button" class="btn-wide btn-kilo-plus" style="margin: 0;" onclick="addKilo()">
+                + 1 kg 🐾
+              </button>
+            </div>
+
+            <div style="background: linear-gradient(135deg, #faf7fc 0%, #f2ebf8 100%); border: 2px dashed #d5c5e8; border-radius: var(--radius-md); padding: 14px; text-align: center; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(126, 99, 168, 0.08);">
+              <div style="font-size: 0.8rem; font-weight: 700; color: #72569c; text-transform: uppercase; letter-spacing: 0.5px;">Total da Doação</div>
+              <div id="kiloTotalDisplay" style="font-size: 1.8rem; font-weight: 700; color: #4e4039; margin: 3px 0; transition: transform 0.2s ease;">R$ 0,00</div>
+              <div id="kiloCountDisplay" style="font-size: 0.88rem; font-weight: 700; color: #8a7971;">0 kg adicionados</div>
+            </div>
+
+            <button id="btnDonateKilos" class="btn-wide btn-purple" style="margin-bottom: 0;" onclick="donateKilosPix()">
+              Doar Ração via WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. EXIBIÇÃO: DOAÇÃO DE ITENS -->
+        <div id="donate-view-itens" class="donate-view">
+          <button class="btn-back" onclick="openDonateView('menu')">← Escolher Outra Opção</button>
+
+          <div class="cozy-card">
+            <h3 style="font-size: 1rem; margin-bottom: 8px;">Doação de Itens</h3>
+            <p style="font-size: 0.85rem; color: var(--brown-light); line-height: 1.4; margin-bottom: 12px;">
+              Recebemos com muito carinho sacos de ração (filhote/adulto), vermífugos, caixas de transporte e tapetes higiênicos.
+            </p>
+            <button class="btn-wide btn-purple" onclick="contactWhatsApp('Olá! Gostaria de combinar a entrega de doações de ração/materiais!')">
+              Combinar Entrega por WhatsApp
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PÁGINA 3: TRANSPARÊNCIA (SINCRONIZADO VIA FIREBASE) -->
+      <section id="page-transparency" class="page-section">
+        <button class="btn-back" onclick="goToPage('home')">← Voltar ao Início</button>
+
+        <div class="cozy-card">
+          <h2 style="font-size: 1.15rem; margin-bottom: 4px;">Prestação de Contas</h2>
+          <p style="font-size: 0.85rem; color: var(--brown-light); margin-bottom: 12px;">
+            Transparência com cada real doado pela comunidade.
+          </p>
+
+          <div class="transparency-balance">
+            <span style="font-size: 0.75rem; font-weight: 700; color: var(--mint-dark); text-transform: uppercase;">Saldo Atual</span>
+            <div id="transparencyBalanceDisplay" style="font-size: 1.5rem; font-weight: 700; color: var(--brown-text); margin-top: 2px;">R$ 0,00</div>
+          </div>
+
+          <div id="transparencyHistoryList" style="margin-top: 10px;">
+            <!-- Carregado dinamicamente do Firebase -->
+            <p style="text-align:center; font-size:0.8rem; color:var(--brown-light); padding:1rem;">Carregando histórico financeiro...</p>
+          </div>
+
+          <p style="font-size: 0.75rem; color: var(--brown-light); text-align: center; margin-top: 14px;">
+            * Todas as notas fiscais e comprovantes são arquivados com o grupo.
+          </p>
+        </div>
+      </section>
+
+      <!-- PÁGINA 4: CONTATO -->
+      <section id="page-contact" class="page-section">
+        <button class="btn-back" onclick="goToPage('home')">← Voltar ao Início</button>
+
+        <div class="cozy-card">
+          <h2 style="font-size: 1.2rem; margin-bottom: 8px;">Fale com a Gente</h2>
+          <p style="font-size: 0.85rem; color: var(--brown-light); margin-bottom: 16px;">
+            Dúvidas sobre adoção, ofertas de lar temporário ou voluntariado:
+          </p>
+
+          <button class="btn-wide btn-purple" onclick="contactWhatsApp('Olá! Vim pelo site Adote um Pet e gostaria de conversar.')">
+            WhatsApp Oficial
+          </button>
+
+          <button class="btn-wide btn-purple" onclick="contactWhatsApp('Olá! Preciso de orientação sobre uma denúncia em Pinheiro.')">
+            Informar Maus-tratos
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- RODAPÉ COM 2026 E HKGAMESSTUDIO -->
+    <footer class="cozy-footer">
+      <p>© 2026 <strong>Adote um Pet</strong> • Pinheiro - MA</p>
+      <p style="margin-top: 4px; font-size: 0.75rem;">
+        Desenvolvido com carinho por <strong>HKGamesStudio</strong>
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    const WHATSAPP_NUMBER = "559881045367";
+    const PIX_CODE = "349234923492349943281938291238PIXTESTE21882318OI1LUAATUDOBOM0002223";
+
+    // Inicialização do Firebase Realtime Database
+    const firebaseConfig = {
+      apiKey: "AIzaSyBxZ041My0mTu8CP9bDvEQ4K3p_wHBIF_c",
+      authDomain: "loja-do-hunter-painel.firebaseapp.com",
+      databaseURL: "https://loja-do-hunter-painel-default-rtdb.firebaseio.com",
+      projectId: "loja-do-hunter-painel",
+      storageBucket: "loja-do-hunter-painel.firebasestorage.app",
+      messagingSenderId: "794925486853",
+      appId: "1:794925486853:web:7b136eefd4a5d337605d6c"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.database();
+
+    // Inicialização do Supabase para upload de fotos de pets
+    const SUPABASE_URL = 'https://shscuqqqezibwkibhyix.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNoc2N1cXFxZXppYndraWJoeWl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NDI1OTUsImV4cCI6MjA4OTQxODU5NX0.FaY_4rtgscVuSnJuFAjXEgexwMntlfCPy439xazfu00';
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // Dados base padrão dos pets
+    const initialPetsData = [
+      {
+        name: "Mingau",
+        category: "Gatinho para Adoção",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQh2QnL3yPnvUCmcxFRUhQ0Tfrp1ookL9v7TCtXahuGDxF9WLR1KgiMWno4&s=10",
+        sex: "Macho",
+        age: "5 meses",
+        color: "Rajadinho Cinza",
+        temperament: "Curioso, brincalhão e supercarinhoso",
+        phone: "559881045367"
+      },
+      {
+        name: "Luna",
+        category: "Gatinha para Adoção",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIjsqw_djRarWN_R0Ge7fdwS2rfUPUG_UGqjiBWKOnhSWkUdBw8Q7Xk86q&s=10",
+        sex: "Fêmea",
+        age: "1 ano",
+        color: "Branca e Preta (Frajolinha)",
+        temperament: "Tranquila, dócil e adora colo",
+        phone: "559881045367"
+      },
+      {
+        name: "Amora",
+        category: "Gatinha para Adoção",
+        img: "https://www.petz.com.br/blog/wp-content/uploads/2021/06/gatos-resgatados.jpg",
+        sex: "Fêmea",
+        age: "8 meses",
+        color: "Tricolor / Escaminha",
+        temperament: "Afetuosa, companheira e sociável",
+        phone: "559881045367"
+      },
+      {
+        name: "Paçoca",
+        category: "Gatinho para Adoção",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwZJfjtwPztl0jgYJq8eQYfEeipCqyn3y1hlFzKZAqR1vD7vRKWsxYjKzC&s=10",
+        sex: "Macho",
+        age: "1 ano",
+        color: "Laranja Rajado",
+        temperament: "Ronronador, alegre e companheiro",
+        phone: "559881045367"
+      },
+      {
+        name: "Floquinho",
+        category: "Gatinho para Adoção",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrEGA7H42om4H2inp20yLmeVQ-L_GbGnCFsTA8kSuouNG2vamTLk8Tb25y&s=10",
+        sex: "Macho",
+        age: "4 meses",
+        color: "Branco Neve",
+        temperament: "Calmo, meigo e muito carinhoso",
+        phone: "559881045367"
+      },
+      {
+        name: "Pipoca",
+        category: "Cãozinho para Adoção",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRdrl_BAgvJJ_24QeR4LZH2lh2vD0Ld5I9Q3Y5PHlZqUXB8xuc-BbFd7y0&s=10",
+        sex: "Macho",
+        age: "2 anos",
+        color: "Caramelo Dourado",
+        temperament: "Dócil, protetor e adora passear",
+        phone: "559881045367"
+      }
+    ];
+
+    let petsData = [...initialPetsData];
+    let missingPetsData = [
+      {
+        id: "m1",
+        name: "Thor",
+        owner: "Mariana",
+        location: "Bairro Antena",
+        phone: "559881045367",
+        img: "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        id: "m2",
+        name: "Mimi",
+        owner: "Dona Neide",
+        location: "Próximo à Matriz",
+        phone: "559881045367",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIjsqw_djRarWN_R0Ge7fdwS2rfUPUG_UGqjiBWKOnhSWkUdBw8Q7Xk86q&s=10"
+      }
+    ];
+    let missingSliderIndex = 0;
+    let missingSliderInterval = null;
+    let pendingDonationsList = [];
+    let currentBalanceValue = 430.00;
+    let confirmedTransactionsList = [];
+
+    // Sincronização em tempo real de Pets com o Firebase
+    function initFirebasePetsSync() {
+      db.ref('adote_pet/pets').on('value', (snap) => {
+        if (snap.exists()) {
+          petsData = snap.val();
+        } else {
+          petsData = [...initialPetsData];
+          db.ref('adote_pet/pets').set(petsData);
+        }
+        renderPolaroids();
+        renderAdminPetsList();
+      });
+    }
+
+    function savePetsToStorage() {
+      db.ref('adote_pet/pets').set(petsData).catch(err => console.error("Erro Firebase Pets:", err));
+      try {
+        localStorage.setItem('adote_pets_custom_list', JSON.stringify(petsData));
+      } catch (e) {}
+    }
+
+    // Sincronização em tempo real de Transparência, Saldo e Doações Pendentes
+    function initFirebaseFinanceSync() {
+      // 1. Saldo
+      db.ref('adote_pet/transparencia/saldo').on('value', (snap) => {
+        if (snap.exists()) {
+          currentBalanceValue = parseFloat(snap.val()) || 0;
+        } else {
+          currentBalanceValue = 430.00;
+          db.ref('adote_pet/transparencia/saldo').set(430.00);
+        }
+        updateBalanceDisplays();
+      });
+
+      // 2. Transações de Contas Confirmadas
+      db.ref('adote_pet/transparencia/transacoes').on('value', (snap) => {
+        confirmedTransactionsList = [];
+        if (snap.exists()) {
+          snap.forEach(child => {
+            confirmedTransactionsList.push({ id: child.key, ...child.val() });
+          });
+          confirmedTransactionsList.reverse();
+        } else {
+          // Itens padrão caso vazio
+          const initialTrans = [
+            { id: 't1', type: 'in', title: 'Doações Recebidas', subtitle: 'Apoio comunitário', amount: 250.00, date: new Date().toISOString() },
+            { id: 't2', type: 'out', title: 'Ração Especial', subtitle: 'Alimentação resgatados', amount: 180.00, date: new Date().toISOString() },
+            { id: 't3', type: 'out', title: 'Vermífugos e Vacinas', subtitle: 'Veterinário parceiro', amount: 90.00, date: new Date().toISOString() }
+          ];
+          initialTrans.forEach(t => {
+            db.ref(`adote_pet/transparencia/transacoes/${t.id}`).set(t);
+          });
+          confirmedTransactionsList = initialTrans;
+        }
+        renderTransparencyPage();
+        renderAdminConfirmedTransactions();
+      });
+
+      // 3. Doações Pendentes (feitas no Apoiar)
+      db.ref('adote_pet/doacoes_pendentes').on('value', (snap) => {
+        pendingDonationsList = [];
+        if (snap.exists()) {
+          snap.forEach(child => {
+            pendingDonationsList.push({ id: child.key, ...child.val() });
+          });
+          pendingDonationsList.reverse();
+        }
+        updatePendingBadge();
+        renderAdminPendingDonations();
+      });
+    }
+
+    function updateBalanceDisplays() {
+      const fmt = currentBalanceValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      const dispFront = document.getElementById('transparencyBalanceDisplay');
+      if (dispFront) dispFront.textContent = fmt;
+      const dispAdmin = document.getElementById('adminCurrentBalanceVal');
+      if (dispAdmin) dispAdmin.textContent = fmt;
+    }
+
+    function updatePendingBadge() {
+      const badge = document.getElementById('adminPendingBadge');
+      if (!badge) return;
+      if (pendingDonationsList.length > 0) {
+        badge.textContent = pendingDonationsList.length;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    function renderTransparencyPage() {
+      const listEl = document.getElementById('transparencyHistoryList');
+      if (!listEl) return;
+
+      if (confirmedTransactionsList.length === 0) {
+        listEl.innerHTML = '<p style="text-align:center; font-size:0.8rem; color:var(--brown-light); padding:1rem;">Nenhum lançamento no momento.</p>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      confirmedTransactionsList.forEach(t => {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        const isEntry = t.type === 'in';
+        const sign = isEntry ? '+ ' : '- ';
+        const badgeClass = isEntry ? 'badge-in' : 'badge-out';
+        const formattedAmount = `${sign}R$ ${parseFloat(t.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+        item.innerHTML = `
+          <div>
+            <strong style="font-size: 0.88rem; display: block;">${t.title}</strong>
+            <span style="font-size: 0.75rem; color: var(--brown-light);">${t.subtitle || ''}</span>
+          </div>
+          <span class="${badgeClass}">${formattedAmount}</span>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    // Controle de Abas no Painel Admin (Pets vs Desaparecidos vs Doações & Contas)
+    function switchAdminTab(tabName) {
+      const secPets = document.getElementById('adminSectionPets');
+      const secMissing = document.getElementById('adminSectionMissing');
+      const secDonations = document.getElementById('adminSectionDonations');
+      const btnPets = document.getElementById('adminTabBtnPets');
+      const btnMissing = document.getElementById('adminTabBtnMissing');
+      const btnDonations = document.getElementById('adminTabBtnDonations');
+
+      // Reseta todos os painéis
+      if (secPets) secPets.style.display = 'none';
+      if (secMissing) secMissing.style.display = 'none';
+      if (secDonations) secDonations.style.display = 'none';
+
+      // Reseta estilo dos botões
+      [btnPets, btnMissing, btnDonations].forEach(btn => {
+        if (btn) {
+          btn.style.background = '#fffdf9';
+          btn.style.borderColor = '#dec8b3';
+          btn.style.color = 'var(--brown-text)';
+        }
+      });
+
+      if (tabName === 'pets') {
+        if (secPets) secPets.style.display = 'block';
+        if (btnPets) {
+          btnPets.style.background = 'var(--purple)';
+          btnPets.style.borderColor = 'var(--purple)';
+          btnPets.style.color = '#fff';
+        }
+      } else if (tabName === 'missing') {
+        if (secMissing) secMissing.style.display = 'block';
+        if (btnMissing) {
+          btnMissing.style.background = '#c0392b';
+          btnMissing.style.borderColor = '#c0392b';
+          btnMissing.style.color = '#fff';
+        }
+        renderAdminMissingPetsList();
+      } else {
+        if (secDonations) secDonations.style.display = 'block';
+        if (btnDonations) {
+          btnDonations.style.background = 'var(--purple)';
+          btnDonations.style.borderColor = 'var(--purple)';
+          btnDonations.style.color = '#fff';
+        }
+      }
+    }
+
+    // Renderiza lista de doações pendentes no painel admin
+    function renderAdminPendingDonations() {
+      const container = document.getElementById('adminPendingDonationsList');
+      if (!container) return;
+
+      if (pendingDonationsList.length === 0) {
+        container.innerHTML = '<span style="font-size:0.75rem; color:var(--brown-light); text-align:center; padding:8px;">Nenhuma doação pendente no momento.</span>';
+        return;
+      }
+
+      container.innerHTML = '';
+      pendingDonationsList.forEach(d => {
+        const row = document.createElement('div');
+        row.style.cssText = "background:#faf6ee; border:1.5px solid #dec8b3; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:6px;";
+
+        const amountFmt = parseFloat(d.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const dateStr = d.date ? new Date(d.date).toLocaleDateString('pt-BR', { hour:'2-digit', minute:'2-digit' }) : '';
+
+        row.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong style="font-size:0.85rem; color:var(--brown-text);">${d.donor || 'Anônimo'}</strong>
+              <span style="font-size:0.7rem; color:var(--brown-light); display:block;">${d.category || 'Doação'} • ${dateStr}</span>
+            </div>
+            <span style="font-size:0.95rem; font-weight:800; color:var(--mint-dark);">${amountFmt}</span>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:2px;">
+            <button type="button" onclick="adminConfirmDonation('${d.id}')" style="flex:1; padding:7px; background:#2ecc71; color:#fff; border:none; border-radius:8px; font-weight:700; font-size:0.75rem; cursor:pointer;">
+              ✓ Confirmar
+            </button>
+            <button type="button" onclick="adminRejectDonation('${d.id}')" style="flex:1; padding:7px; background:#fde8e8; color:#c0392b; border:1.5px solid #f8b4b4; border-radius:8px; font-weight:700; font-size:0.75rem; cursor:pointer;">
+              ✕ Recusar
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // Ação: Confirmar doação (vai automaticamente para o contas e soma no saldo)
+    async function adminConfirmDonation(donationId) {
+      const item = pendingDonationsList.find(d => d.id === donationId);
+      if (!item) return;
+
+      const val = parseFloat(item.amount || 0);
+      const donorName = item.donor || 'Doador Anônimo';
+
+      try {
+        // 1. Adiciona a transação confirmada em adote_pet/transparencia/transacoes
+        const newTransRef = db.ref('adote_pet/transparencia/transacoes').push();
+        await newTransRef.set({
+          type: 'in',
+          title: `Doação - ${donorName}`,
+          subtitle: item.category || 'Apoio Comunitário',
+          amount: val,
+          date: new Date().toISOString()
+        });
+
+        // 2. Atualiza saldo atual
+        const newBalance = currentBalanceValue + val;
+        await db.ref('adote_pet/transparencia/saldo').set(newBalance);
+
+        // 3. Remove dos pendentes
+        await db.ref(`adote_pet/doacoes_pendentes/${donationId}`).remove();
+
+        alert(`Doação de ${val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} confirmada com sucesso e lançada na prestação de contas!`);
+      } catch (err) {
+        console.error("Erro ao confirmar doação:", err);
+        alert("Erro ao confirmar doação.");
+      }
+    }
+
+    // Ação: Recusar doação
+    async function adminRejectDonation(donationId) {
+      if (!confirm("Deseja realmente recusar e remover esta doação pendente?")) return;
+      try {
+        await db.ref(`adote_pet/doacoes_pendentes/${donationId}`).remove();
+      } catch (err) {
+        console.error("Erro ao recusar doação:", err);
+      }
+    }
+
+    // Ação: Lançar Entrada ou Saída manualmente
+    async function adminSaveManualTransaction() {
+      const type = document.getElementById('adminManualTransType').value;
+      const amountInput = document.getElementById('adminManualTransAmount');
+      const titleInput = document.getElementById('adminManualTransTitle');
+      const subInput = document.getElementById('adminManualTransSubtitle');
+
+      const amount = parseFloat(amountInput.value);
+      const title = titleInput.value.trim();
+      const subtitle = subInput.value.trim();
+
+      if (!title || isNaN(amount) || amount <= 0) {
+        alert("Por favor, preencha o título e um valor válido.");
+        return;
+      }
+
+      try {
+        const newTransRef = db.ref('adote_pet/transparencia/transacoes').push();
+        await newTransRef.set({
+          type: type,
+          title: title,
+          subtitle: subtitle || (type === 'in' ? 'Apoio Comunitário' : 'Despesa do Projeto'),
+          amount: amount,
+          date: new Date().toISOString()
+        });
+
+        // Ajusta saldo
+        const newBalance = type === 'in' ? (currentBalanceValue + amount) : (currentBalanceValue - amount);
+        await db.ref('adote_pet/transparencia/saldo').set(newBalance);
+
+        amountInput.value = '';
+        titleInput.value = '';
+        subInput.value = '';
+        alert("Lançamento adicionado à prestação de contas!");
+      } catch (err) {
+        console.error("Erro ao lançar transação:", err);
+        alert("Erro ao salvar lançamento.");
+      }
+    }
+
+    // Renderiza lista de transações confirmadas no admin com botão de deletar
+    function renderAdminConfirmedTransactions() {
+      const container = document.getElementById('adminConfirmedTransList');
+      if (!container) return;
+
+      if (confirmedTransactionsList.length === 0) {
+        container.innerHTML = '<span style="font-size:0.72rem; color:var(--brown-light); text-align:center;">Nenhuma conta no histórico.</span>';
+        return;
+      }
+
+      container.innerHTML = '';
+      confirmedTransactionsList.forEach(t => {
+        const row = document.createElement('div');
+        row.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#faf6ee; border:1px solid var(--sand-border); border-radius:8px; padding:6px 10px; font-size:0.75rem;";
+        const isEntry = t.type === 'in';
+        const color = isEntry ? '#03543f' : '#9b1c1c';
+        const sign = isEntry ? '+ ' : '- ';
+
+        row.innerHTML = `
+          <div style="overflow:hidden; line-height:1.2;">
+            <strong style="color:var(--brown-text); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.title}</strong>
+            <span style="color:${color}; font-weight:700;">${sign}R$ ${parseFloat(t.amount || 0).toLocaleString('pt-BR', { minimumFractionDigits:2 })}</span>
+          </div>
+          <button type="button" onclick="adminDeleteConfirmedTransaction('${t.id}')" title="Excluir Lançamento" style="background:#fde8e8; color:#c0392b; border:none; border-radius:6px; width:24px; height:24px; font-size:0.75rem; font-weight:bold; cursor:pointer;">
+            ✕
+          </button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    async function adminDeleteConfirmedTransaction(transId) {
+      if (!confirm("Deseja apagar este registro do histórico de contas?")) return;
+      try {
+        await db.ref(`adote_pet/transparencia/transacoes/${transId}`).remove();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function adminEditBalancePrompt() {
+      const input = prompt("Digite o novo valor do Saldo Atual (R$):", currentBalanceValue.toFixed(2));
+      if (input === null) return;
+      const val = parseFloat(input.replace(',', '.'));
+      if (isNaN(val)) return alert("Valor inválido.");
+      db.ref('adote_pet/transparencia/saldo').set(val).then(() => {
+        alert("Saldo atualizado com sucesso!");
+      });
+    }
+
+    // Detector de 3 cliques no topo para abrir painel admin
+    let headerClickCount = 0;
+    let headerClickTimer = null;
+    function handleHeaderCardClick() {
+      goToPage('home');
+      headerClickCount++;
+      clearTimeout(headerClickTimer);
+      if (headerClickCount >= 3) {
+        headerClickCount = 0;
+        if (localStorage.getItem('adote_admin_auth') === 'true') {
+          openAdminModal();
+          return;
+        }
+        const pass = prompt("Digite a senha de administrador:");
+        if (pass === "123789") {
+          localStorage.setItem('adote_admin_auth', 'true');
+          openAdminModal();
+        } else if (pass !== null) {
+          alert("Senha incorreta!");
+        }
+        return;
+      }
+      headerClickTimer = setTimeout(() => {
+        headerClickCount = 0;
+      }, 900);
+    }
+
+    function openAdminModal() {
+      renderAdminPetsList();
+      const status = document.getElementById('adminUploadStatus');
+      if (status) status.textContent = '';
+      document.getElementById('adminModal').classList.add('active');
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.remove('active');
+    }
+
+    function closeAdminModalOnBg(e) {
+      if (e.target.id === 'adminModal') {
+        closeAdminModal();
+      }
+    }
+
+    function renderAdminPetsList() {
+      const listEl = document.getElementById('adminPetsList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      if (petsData.length === 0) {
+        listEl.innerHTML = '<span style="font-size:0.8rem; color:var(--brown-light); text-align:center;">Nenhum pet cadastrado.</span>';
+        return;
+      }
+
+      petsData.forEach((pet, index) => {
+        const item = document.createElement('div');
+        item.style.cssText = "display:flex; align-items:center; justify-content:space-between; background:#faf6ee; border:1px solid var(--sand-border); border-radius:10px; padding:6px 10px; gap:8px;";
+
+        item.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
+            <img src="${pet.img}" alt="${pet.name}" style="width:36px; height:36px; object-fit:cover; border-radius:8px; border:1px solid var(--sand-border); flex-shrink:0;" />
+            <div style="line-height:1.2; overflow:hidden;">
+              <strong style="font-size:0.85rem; color:var(--brown-text); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${index + 1}. ${pet.name}</strong>
+              <span style="font-size:0.7rem; color:var(--brown-light);">${pet.category || 'Pet'} • ${pet.phone ? 'WhatsApp próprio' : 'WhatsApp padrão'}</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:4px; align-items:center; flex-shrink:0;">
+            <button type="button" onclick="adminMovePet(${index}, -1)" title="Mover para cima" style="width:26px; height:26px; border:none; background:#ede4d3; border-radius:6px; font-size:0.8rem; cursor:pointer;">↑</button>
+            <button type="button" onclick="adminMovePet(${index}, 1)" title="Mover para baixo" style="width:26px; height:26px; border:none; background:#ede4d3; border-radius:6px; font-size:0.8rem; cursor:pointer;">↓</button>
+            <button type="button" onclick="adminDeletePet(${index})" title="Excluir pet" style="width:26px; height:26px; border:none; background:#fde8e8; color:#c0392b; border-radius:6px; font-size:0.85rem; font-weight:bold; cursor:pointer;">✕</button>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function adminMovePet(index, delta) {
+      const newIndex = index + delta;
+      if (newIndex < 0 || newIndex >= petsData.length) return;
+      const temp = petsData[index];
+      petsData[index] = petsData[newIndex];
+      petsData[newIndex] = temp;
+      savePetsToStorage();
+      renderAdminPetsList();
+      renderPolaroids();
+    }
+
+    function adminDeletePet(index) {
+      const pet = petsData[index];
+      if (!confirm(`Deseja remover "${pet.name}" da lista de adoção?`)) return;
+      petsData.splice(index, 1);
+      savePetsToStorage();
+      renderAdminPetsList();
+      renderPolaroids();
+    }
+
+    async function adminSaveNewPet() {
+      const nameInput = document.getElementById('adminPetName');
+      const catInput = document.getElementById('adminPetCategory');
+      const sexInput = document.getElementById('adminPetSex');
+      const ageInput = document.getElementById('adminPetAge');
+      const colorInput = document.getElementById('adminPetColor');
+      const tempInput = document.getElementById('adminPetTemperament');
+      const phoneInput = document.getElementById('adminPetPhone');
+      const fileInput = document.getElementById('adminPetImgFile');
+      const statusEl = document.getElementById('adminUploadStatus');
+      const btn = document.getElementById('adminAddPetBtn');
+
+      const file = fileInput.files && fileInput.files[0];
+      if (file && file.size > 3 * 1024 * 1024) {
+        alert("A foto selecionada excede o limite máximo permitido de 3 MB. Por favor, escolha uma imagem menor.");
+        fileInput.value = '';
+        return;
+      }
+
+      const name = nameInput.value.trim();
+      const category = catInput.value.trim() || 'Pet para Adoção';
+      const sex = sexInput.value;
+      const age = ageInput.value.trim() || 'Não informada';
+      const color = colorInput.value.trim() || 'Não informada';
+      const temperament = tempInput.value.trim() || 'Carinhoso e amigável';
+      const phone = phoneInput.value.trim().replace(/\D/g, '') || WHATSAPP_NUMBER;
+
+      if (!name) {
+        alert("Por favor, preencha pelo menos o nome do pet.");
+        nameInput.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Processando e enviando...";
+      statusEl.textContent = "Preparando upload...";
+
+      let uploadedUrl = "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=400&q=80";
+
+      if (file && supabaseClient) {
+        try {
+          statusEl.textContent = "Enviando foto para o Supabase (pasta adote_pets)...";
+          const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const filePath = `adote_pets/${Date.now()}_${cleanFileName}`;
+
+          const { error: uploadError } = await supabaseClient.storage
+            .from('site')
+            .upload(filePath, file, { cacheControl: '3600', upsert: true });
+
+          if (uploadError) throw uploadError;
+
+          const { data: urlData } = supabaseClient.storage
+            .from('site')
+            .getPublicUrl(filePath);
+
+          if (urlData && urlData.publicUrl) {
+            uploadedUrl = urlData.publicUrl;
+          }
+        } catch (err) {
+          console.error("Erro no upload para o Supabase:", err);
+          alert("Aviso: Houve uma falha no upload para o Supabase. Uma foto padrão será usada.");
+        }
+      }
+
+      const newPet = {
+        name: name,
+        category: category,
+        img: uploadedUrl,
+        sex: sex,
+        age: age,
+        color: color,
+        temperament: temperament,
+        phone: phone
+      };
+
+      petsData.unshift(newPet);
+      savePetsToStorage();
+
+      renderAdminPetsList();
+      renderPolaroids();
+
+      nameInput.value = '';
+      catInput.value = '';
+      ageInput.value = '';
+      colorInput.value = '';
+      tempInput.value = '';
+      phoneInput.value = '';
+      fileInput.value = '';
+      statusEl.textContent = "Pet cadastrado com sucesso!";
+
+      btn.disabled = false;
+      btn.textContent = "+ Salvar e Publicar Pet";
+
+      setTimeout(() => {
+        statusEl.textContent = '';
+      }, 2500);
+    }
+
+    // 1. Renderizar os Polaroids na tela inicial
+    function renderPolaroids() {
+      const grid = document.getElementById('polaroidGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      petsData.forEach((pet, index) => {
+        const card = document.createElement('div');
+        card.className = 'polaroid-card';
+        card.onclick = () => openPetModal(index);
+
+        card.innerHTML = `
+          <img src="${pet.img}" alt="${pet.name}" class="polaroid-img" loading="lazy" />
+          <div class="polaroid-name">${pet.name}</div>
+          <span class="polaroid-badge">Ver detalhes</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // 2. Rolar suavemente até o mural de pets
+    function scrollToPets() {
+      goToPage('home');
+      setTimeout(() => {
+        const mural = document.getElementById('mural-pets');
+        if (mural) {
+          mural.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 50);
+    }
+
+    // 3. Abrir e Fechar Modal com Informações Detalhadas
+    function openPetModal(index) {
+      const pet = petsData[index];
+      if (!pet) return;
+      document.getElementById('modalImg').src = pet.img;
+      document.getElementById('modalName').textContent = pet.name;
+      document.getElementById('modalCategory').textContent = pet.category;
+      document.getElementById('modalSex').textContent = pet.sex;
+      document.getElementById('modalAge').textContent = pet.age;
+      document.getElementById('modalColor').textContent = pet.color;
+      document.getElementById('modalTemperament').textContent = pet.temperament;
+
+      const adoptBtn = document.getElementById('modalAdoptBtn');
+      const targetPhone = pet.phone || WHATSAPP_NUMBER;
+      adoptBtn.onclick = () => {
+        contactWhatsApp(`Olá! Tenho muito interesse em adotar o(a) ${pet.name}! Vi a foto dele(a) no site.`, targetPhone);
+      };
+
+      document.getElementById('petModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('petModal').classList.remove('active');
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === 'petModal') {
+        closeModal();
+      }
+    }
+
+    // 4. Navegação entre páginas
+    function goToPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+
+      const activeSection = document.getElementById('page-' + pageId);
+      if (activeSection) {
+        activeSection.classList.add('active');
+        if (pageId === 'donate') {
+          openDonateView('menu');
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 5. Copiar Chave Pix
+    function copyPix() {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(PIX_CODE).then(showToast);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = PIX_CODE;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          showToast();
+        } catch (err) {
+          alert("Chave Pix: " + PIX_CODE);
+        }
+        document.body.removeChild(textArea);
+      }
+    }
+
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+
+    function handleAnonCheck(checkbox) {
+      const nameInput = document.getElementById('donorName');
+      if (checkbox.checked) {
+        nameInput.value = '';
+        nameInput.placeholder = 'Doação anônima selecionada';
+        nameInput.disabled = true;
+        nameInput.style.opacity = '0.6';
+      } else {
+        nameInput.placeholder = 'Digite seu nome para prestação';
+        nameInput.disabled = false;
+        nameInput.style.opacity = '1';
+      }
+    }
+
+    async function confirmDonationWhatsApp() {
+      const isAnon = document.getElementById('anonCheck').checked;
+      const donorName = document.getElementById('donorName').value.trim();
+      const amountInput = document.getElementById('donorAmount');
+      let amountVal = parseFloat(amountInput ? amountInput.value : 0);
+
+      if (!isAnon && !donorName) {
+        alert('Por favor, informe seu nome ou selecione a opção de doação anônima.');
+        document.getElementById('donorName').focus();
+        return;
+      }
+
+      if (isNaN(amountVal) || amountVal <= 0) {
+        const promptAmount = prompt("Qual o valor do Pix realizado? (R$):", "20.00");
+        if (promptAmount !== null) {
+          amountVal = parseFloat(promptAmount.replace(',', '.')) || 0;
+        }
+      }
+
+      const ident = isAnon ? 'Doador Anônimo' : donorName;
+      const finalAmount = amountVal > 0 ? amountVal : 20.00;
+
+      // Envia para as doações pendentes no Firebase para o Admin aprovar
+      try {
+        const newDonationRef = db.ref('adote_pet/doacoes_pendentes').push();
+        await newDonationRef.set({
+          donor: ident,
+          amount: finalAmount,
+          category: 'Doação Pix - Resgatados',
+          type: 'pix',
+          status: 'pendente',
+          date: new Date().toISOString()
+        });
+      } catch (err) {
+        console.error("Erro ao registrar doação pendente:", err);
+      }
+
+      const amountFormatted = finalAmount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      contactWhatsApp(`Olá! Realizei uma doação Pix no valor de ${amountFormatted} em nome de (${ident}) para apoiar os animais resgatados.`);
+    }
+
+    // Controle da Caixa de Ração com Física e Imagens Reais
+    const PET_FOOD_IMAGES = [
+      "https://argepasi.com.br/storage/products/20260818150847_carne_bolly.png",
+      "https://racaoconfianca.com.br/wp-content/uploads/2026/10/Mockups-GranBon-Caes-Adultos-722x1024.webp",
+      "https://images.tcdn.com.br/img/img_prod/752354/rao_special_dog_ultralife_para_ces_filhotes_raas_p_1_20260618103506_3690489aeda8.png",
+      "https://racaoconfianca.com.br/wp-content/uploads/2025/10/gullacat-castrados_11zon-723x1024.webp",
+      "https://argepasi.com.br/storage/products/20250708145025_Premmia_Frango_e_Carne_Lado_Direito.png"
+    ];
+
+    let kiloCount = 0;
+    const PRICE_PER_KILO = 14;
+    const sacksInBox = [];
+    let physicsAnimFrame = null;
+
+    function addKilo() {
+      kiloCount++;
+      spawnPhysicsSack();
+      updateKiloLabels();
+
+      const boxWrapper = document.querySelector('.real-box-wrapper');
+      if (boxWrapper) {
+        boxWrapper.classList.remove('box-animated-hit');
+        void boxWrapper.offsetWidth;
+        boxWrapper.classList.add('box-animated-hit');
+      }
+
+      const totalDisplay = document.getElementById('kiloTotalDisplay');
+      if (totalDisplay) {
+        totalDisplay.style.transform = 'scale(1.2)';
+        setTimeout(() => {
+          totalDisplay.style.transform = 'scale(1)';
+        }, 180);
+      }
+    }
+
+    function removeKilo() {
+      if (kiloCount > 0 && sacksInBox.length > 0) {
+        kiloCount--;
+        const lastSack = sacksInBox.pop();
+        if (lastSack && lastSack.el) {
+          lastSack.el.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+          lastSack.el.style.transform += ' scale(0)';
+          lastSack.el.style.opacity = '0';
+          setTimeout(() => {
+            if (lastSack.el.parentNode) lastSack.el.parentNode.removeChild(lastSack.el);
+          }, 200);
+        }
+        updateKiloLabels();
+      }
+    }
+
+    function spawnPhysicsSack() {
+      const box = document.getElementById('boxInterior');
+      if (!box) return;
+
+      const randomImg = PET_FOOD_IMAGES[Math.floor(Math.random() * PET_FOOD_IMAGES.length)];
+      const img = document.createElement('img');
+      img.src = randomImg;
+      img.alt = 'Saco de Ração 1kg';
+      img.className = 'sack-physics-item';
+      box.appendChild(img);
+
+      const boxWidth = box.clientWidth || 296;
+      const boxHeight = box.clientHeight || 160;
+      const sackW = 52;
+      const sackH = 64;
+
+      const targetX = 12 + Math.random() * Math.max(10, boxWidth - sackW - 24);
+      // Chão elevado para os sacos ficarem visíveis e empilhados com destaque
+      let floorY = boxHeight - sackH - 24;
+
+      // Cálculo de empilhamento com outros sacos próximos
+      sacksInBox.forEach(other => {
+        if (Math.abs(other.x - targetX) < 38) {
+          floorY = Math.min(floorY, other.targetY - 26);
+        }
+      });
+      floorY = Math.max(6, floorY);
+
+      const sackObj = {
+        el: img,
+        x: targetX,
+        y: -sackH - 10,
+        targetY: floorY,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: 2.5,
+        rot: (Math.random() - 0.5) * 28,
+        vRot: (Math.random() - 0.5) * 3,
+        settled: false
+      };
+
+      sacksInBox.push(sackObj);
+
+      if (!physicsAnimFrame) {
+        physicsAnimFrame = requestAnimationFrame(runPhysicsLoop);
+      }
+    }
+
+    function runPhysicsLoop() {
+      let anyMoving = false;
+
+      sacksInBox.forEach(sack => {
+        if (!sack.settled) {
+          anyMoving = true;
+          sack.vy += 0.85; // Gravidade
+          sack.y += sack.vy;
+          sack.x += sack.vx;
+          sack.rot += sack.vRot;
+
+          if (sack.y >= sack.targetY) {
+            sack.y = sack.targetY;
+            sack.vy = -sack.vy * 0.35; // Quique / Elasticidade
+            sack.vx *= 0.6;
+            sack.vRot *= 0.6;
+
+            if (Math.abs(sack.vy) < 0.8) {
+              sack.settled = true;
+              sack.vy = 0;
+              sack.vx = 0;
+            }
+          }
+
+          sack.el.style.transform = `translate(${sack.x}px, ${sack.y}px) rotate(${sack.rot}deg)`;
+        }
+      });
+
+      if (anyMoving) {
+        physicsAnimFrame = requestAnimationFrame(runPhysicsLoop);
+      } else {
+        physicsAnimFrame = null;
+      }
+    }
+
+    function updateKiloLabels() {
+      const emptyMsg = document.getElementById('kiloBoxEmpty');
+      const totalDisplay = document.getElementById('kiloTotalDisplay');
+      const countDisplay = document.getElementById('kiloCountDisplay');
+      const donateBtn = document.getElementById('btnDonateKilos');
+
+      const totalVal = kiloCount * PRICE_PER_KILO;
+
+      if (emptyMsg) {
+        emptyMsg.style.display = kiloCount > 0 ? 'none' : 'block';
+      }
+
+      totalDisplay.textContent = `R$ ${totalVal},00`;
+      countDisplay.textContent = `${kiloCount} kg adicionado${kiloCount === 1 ? '' : 's'}`;
+      donateBtn.textContent = kiloCount > 0 ? `Doar R$ ${totalVal},00 (${kiloCount} kg) via WhatsApp` : 'Doar Ração via WhatsApp';
+    }
+
+    async function donateKilosPix() {
+      if (kiloCount <= 0) {
+        alert('Por favor, adicione ao menos 1 kg de ração na caixa antes de confirmar!');
+        return;
+      }
+      const totalVal = kiloCount * PRICE_PER_KILO;
+      const donorNamePrompt = prompt("Digite seu nome para constar na doação de ração (ou deixe em branco para Anônimo):", "");
+      const donorName = (donorNamePrompt && donorNamePrompt.trim()) ? donorNamePrompt.trim() : "Doador Anônimo";
+
+      // Envia para as doações pendentes no Firebase para o Admin aprovar
+      try {
+        const newDonationRef = db.ref('adote_pet/doacoes_pendentes').push();
+        await newDonationRef.set({
+          donor: donorName,
+          amount: totalVal,
+          category: `Doação de Ração (${kiloCount} kg)`,
+          type: 'racao',
+          status: 'pendente',
+          date: new Date().toISOString()
+        });
+      } catch (err) {
+        console.error("Erro ao registrar doação de ração pendente:", err);
+      }
+
+      contactWhatsApp(`Olá! Gostaria de doar R$ ${totalVal},00 equivalente a ${kiloCount} kg de ração para os animais resgatados! Doador: ${donorName}`);
+    }
+
+    // Controle das telas de escolha em Apoiar
+    function openDonateView(viewName) {
+      document.querySelectorAll('.donate-view').forEach(view => view.classList.remove('active'));
+      const targetView = document.getElementById('donate-view-' + viewName);
+      if (targetView) {
+        targetView.classList.add('active');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 6. WhatsApp com mensagem dinâmica e número opcional da protetora
+    function contactWhatsApp(message, targetPhone = WHATSAPP_NUMBER) {
+      const cleanPhone = String(targetPhone || WHATSAPP_NUMBER).replace(/\D/g, '') || WHATSAPP_NUMBER;
+      const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank');
+    }
+
+    // Carrossel do Banner Principal (Aleatório ao abrir e troca a cada 6s)
+    const BANNER_IMAGES = [
+      "https://cobasiblog.blob.core.windows.net/production-ofc/2021/08/Gato-abandonado-o-que-fazer-quando-encontrar-um-1.jpg.jpg",
+      "https://static.vecteezy.com/ti/fotos-gratis/p2/15897632-gatos-abandonados-na-rua-foto.jpg",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR18yQ0l4U2_hreiU1gePqpDH0--QEvwzSzqI_I6cw0iyjri1iW5gUwmx98&s=10",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2XYVrNy9YksXLiNfStb9XpWBThEPEkLvEeyHWJ7N-zIazkUowm3Lm31c-&s=10",
+      "https://static.vecteezy.com/ti/fotos-gratis/p2/2857807-gatos-de-rua-abandonados-foto.jpg",
+      "https://images.unsplash.com/photo-1677628998154-9256e4096cc2?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-aRBORedKHo9QaFTEkA_XFrnezHwdhg0E7lAFGjF_JVdeN23ftFbLJjwd&s=10",
+      "https://blog-static.petlove.com.br/wp-content/uploads/2022/03/caes-rua-petlove.jpg",
+      "https://cobasiblog.blob.core.windows.net/production-ofc/2021/08/AdobeStock_76067178.webp",
+      "https://cobasiblog.blob.core.windows.net/production-ofc/2021/08/cachorro-de-rua-capa.png",
+      "https://cobasiblog.blob.core.windows.net/production-ofc/2021/08/AdobeStock_413016961.webp",
+      "https://static.vecteezy.com/ti/fotos-gratis/p2/11732367-cachorro-bravo-na-rua-cao-sem-teto-na-estrada-animal-de-estimacao-sem-dono-gratis-foto.jpg",
+      "https://s2-g1.glbimg.com/rgGqVOyGsDq93F6MKZqBtBY0BbI=/0x0:572x532/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_59edd422c0c84a879bd37670ae4f538a/internal_photos/bs/2021/I/J/AlATvlShyqB8LqMEfdgQ/gatinhas-abandonadas-i.png"
+    ];
+
+    let currentBannerIndex = Math.floor(Math.random() * BANNER_IMAGES.length);
+
+    function initBannerCarousel() {
+      const bannerImg = document.getElementById('mainBannerImg');
+      if (!bannerImg) return;
+
+      bannerImg.src = BANNER_IMAGES[currentBannerIndex];
+
+      setInterval(() => {
+        currentBannerIndex = (currentBannerIndex + 1) % BANNER_IMAGES.length;
+        bannerImg.classList.add('fade-out');
+
+        setTimeout(() => {
+          bannerImg.src = BANNER_IMAGES[currentBannerIndex];
+          bannerImg.classList.remove('fade-out');
+        }, 600);
+      }, 6000);
+    }
+
+    // ===== SINCRONIZAÇÃO E CONTROLE DE ANIMAIS DESAPARECIDOS =====
+    function initFirebaseMissingSync() {
+      db.ref('adote_pet/desaparecidos').on('value', (snap) => {
+        if (snap.exists()) {
+          const val = snap.val();
+          missingPetsData = Array.isArray(val) ? val : Object.keys(val).map(k => ({ id: k, ...val[k] }));
+        } else {
+          db.ref('adote_pet/desaparecidos').set(missingPetsData);
+        }
+        renderMissingPolaroids();
+        renderAdminMissingPetsList();
+      });
+    }
+
+    function saveMissingPetsToStorage() {
+      db.ref('adote_pet/desaparecidos').set(missingPetsData).catch(err => console.error(err));
+      try {
+        localStorage.setItem('adote_pets_missing_list', JSON.stringify(missingPetsData));
+      } catch (e) {}
+    }
+
+    function renderMissingPolaroids() {
+      const container = document.getElementById('missingPolaroidsGrid');
+      const muralWrapper = document.getElementById('muralDesaparecidosContainer');
+      const indicatorsEl = document.getElementById('missingSliderIndicator');
+      if (!container || !muralWrapper) return;
+
+      if (!missingPetsData || missingPetsData.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: span 3; background:#fff; border:1.5px dashed var(--sand-border); border-radius:14px; padding:16px; text-align:center;">
+            <span style="font-size:0.85rem; color:var(--brown-text); font-weight:700;">Nenhum animal desaparecido registrado 🙏</span>
+          </div>`;
+        if (indicatorsEl) indicatorsEl.style.display = 'none';
+        return;
+      }
+
+      // Máximo de 3 itens visíveis de cada vez
+      const total = missingPetsData.length;
+      let displayItems = [];
+
+      if (total <= 3) {
+        displayItems = missingPetsData;
+        if (indicatorsEl) indicatorsEl.style.display = 'none';
+      } else {
+        for (let i = 0; i < 3; i++) {
+          const idx = (missingSliderIndex + i) % total;
+          displayItems.push(missingPetsData[idx]);
+        }
+        if (indicatorsEl) {
+          indicatorsEl.style.display = 'flex';
+          const totalPages = Math.ceil(total / 3);
+          const currentPage = Math.floor(missingSliderIndex / 3) % totalPages;
+          indicatorsEl.innerHTML = Array.from({ length: totalPages }).map((_, p) => `
+            <span style="width:7px; height:7px; border-radius:50%; background:${p === currentPage ? '#c0392b' : '#dec8b3'}; transition:background 0.3s;"></span>
+          `).join('');
+        }
+      }
+
+      container.style.opacity = '0';
+      setTimeout(() => {
+        container.innerHTML = '';
+        displayItems.forEach((pet, i) => {
+          const card = document.createElement('div');
+          const rotations = [-2, 1.8, -1.5];
+          const rot = rotations[i % rotations.length];
+
+          card.style.cssText = `
+            background:#ffffff;
+            padding:7px 7px 10px 7px;
+            border-radius:12px;
+            border:2px solid #f0d0cb;
+            box-shadow:0 6px 14px rgba(192, 57, 43, 0.12);
+            cursor:pointer;
+            text-align:center;
+            transform:rotate(${rot}deg);
+            transition:all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position:relative;
+          `;
+
+          card.onmouseenter = () => { card.style.transform = 'translateY(-4px) scale(1.04) rotate(0deg)'; card.style.borderColor = '#c0392b'; card.style.zIndex = '5'; };
+          card.onmouseleave = () => { card.style.transform = `rotate(${rot}deg)`; card.style.borderColor = '#f0d0cb'; card.style.zIndex = '1'; };
+
+          const ownerPhone = pet.phone || WHATSAPP_NUMBER;
+          const ownerMsg = `Olá ${pet.owner || 'amigo(a)'}! Vi a foto do pet desaparecido "${pet.name}" no site Adote um Pet e gostaria de ajudar.`;
+
+          card.onclick = () => {
+            contactWhatsApp(ownerMsg, ownerPhone);
+          };
+
+          card.innerHTML = `
+            <div style="position:relative; width:100%; aspect-ratio:1/1; border-radius:8px; overflow:hidden; background:#fbe9e7;">
+              <img src="${pet.img}" alt="${pet.name}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+              <span style="position:absolute; top:4px; left:4px; right:4px; background:#c0392b; color:#fff; font-size:0.6rem; font-weight:800; padding:2px 0; border-radius:4px; text-transform:uppercase; letter-spacing:0.5px; box-shadow:0 2px 4px rgba(0,0,0,0.2);">
+                PROCURA-SE
+              </span>
+            </div>
+            <div style="font-size:0.85rem; font-weight:800; color:var(--brown-text); margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${pet.name}</div>
+            <span style="font-size:0.68rem; font-weight:700; color:#c0392b; display:block; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Dona: ${pet.owner || 'Não inf.'}</span>
+          `;
+          container.appendChild(card);
+        });
+        container.style.opacity = '1';
+      }, 150);
+    }
+
+    function startMissingPetsSlider() {
+      if (missingSliderInterval) clearInterval(missingSliderInterval);
+      missingSliderInterval = setInterval(() => {
+        if (missingPetsData && missingPetsData.length > 3) {
+          missingSliderIndex = (missingSliderIndex + 3) % missingPetsData.length;
+          renderMissingPolaroids();
+        }
+      }, 5000);
+    }
+
+    function renderAdminMissingPetsList() {
+      const listEl = document.getElementById('adminMissingPetsList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      if (!missingPetsData || missingPetsData.length === 0) {
+        listEl.innerHTML = '<span style="font-size:0.75rem; color:var(--brown-light); text-align:center;">Nenhum animal desaparecido cadastrado.</span>';
+        return;
+      }
+
+      missingPetsData.forEach((pet, index) => {
+        const item = document.createElement('div');
+        item.style.cssText = "display:flex; align-items:center; justify-content:space-between; background:#fff8f6; border:1px solid #f5c6cb; border-radius:10px; padding:6px 10px; gap:8px;";
+
+        item.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
+            <img src="${pet.img}" alt="${pet.name}" style="width:36px; height:36px; object-fit:cover; border-radius:8px; border:1px solid #f5c6cb; flex-shrink:0;" />
+            <div style="line-height:1.2; overflow:hidden;">
+              <strong style="font-size:0.85rem; color:#721c24; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🚨 ${pet.name}</strong>
+              <span style="font-size:0.7rem; color:var(--brown-light);">${pet.owner ? 'Dona: ' + pet.owner : ''} • ${pet.location || 'Local não inf.'}</span>
+            </div>
+          </div>
+          <button type="button" onclick="adminDeleteMissingPet(${index})" title="Remover dos desaparecidos" style="width:26px; height:26px; border:none; background:#fde8e8; color:#c0392b; border-radius:6px; font-size:0.85rem; font-weight:bold; cursor:pointer; flex-shrink:0;">✕</button>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function adminDeleteMissingPet(index) {
+      const pet = missingPetsData[index];
+      if (!confirm(`Remover "${pet.name}" do mural de desaparecidos?`)) return;
+      missingPetsData.splice(index, 1);
+      saveMissingPetsToStorage();
+      renderAdminMissingPetsList();
+      renderMissingPolaroids();
+    }
+
+    async function adminSaveNewMissingPet() {
+      const nameInput = document.getElementById('adminMissingName');
+      const ownerInput = document.getElementById('adminMissingOwner');
+      const locInput = document.getElementById('adminMissingLocation');
+      const phoneInput = document.getElementById('adminMissingPhone');
+      const fileInput = document.getElementById('adminMissingImgFile');
+      const statusEl = document.getElementById('adminMissingUploadStatus');
+      const btn = document.getElementById('adminAddMissingBtn');
+
+      const name = nameInput.value.trim();
+      const owner = ownerInput.value.trim() || 'Não informada';
+      const location = locInput.value.trim() || 'Pinheiro - MA';
+      const phone = phoneInput.value.trim().replace(/\D/g, '') || WHATSAPP_NUMBER;
+      const file = fileInput.files && fileInput.files[0];
+
+      if (!name) {
+        alert("Por favor, preencha o nome do pet desaparecido.");
+        nameInput.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Publicando...";
+      statusEl.textContent = "Processando imagem...";
+
+      let uploadedUrl = "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=400&q=80";
+
+      if (file && supabaseClient) {
+        try {
+          statusEl.textContent = "Enviando foto ao Supabase...";
+          const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const filePath = `desaparecidos/${Date.now()}_${cleanFileName}`;
+
+          const { error: uploadError } = await supabaseClient.storage
+            .from('site')
+            .upload(filePath, file, { cacheControl: '3600', upsert: true });
+
+          if (uploadError) throw uploadError;
+
+          const { data: urlData } = supabaseClient.storage
+            .from('site')
+            .getPublicUrl(filePath);
+
+          if (urlData && urlData.publicUrl) {
+            uploadedUrl = urlData.publicUrl;
+          }
+        } catch (err) {
+          console.error("Erro no upload da foto do desaparecido:", err);
+          alert("Houve uma oscilação no upload. Uma imagem ilustrativa foi utilizada.");
+        }
+      }
+
+      const newMissing = {
+        id: "miss_" + Date.now(),
+        name: name,
+        owner: owner,
+        location: location,
+        phone: phone,
+        img: uploadedUrl
+      };
+
+      missingPetsData.unshift(newMissing);
+      saveMissingPetsToStorage();
+
+      renderAdminMissingPetsList();
+      renderMissingPolaroids();
+
+      nameInput.value = '';
+      ownerInput.value = '';
+      locInput.value = '';
+      phoneInput.value = '';
+      fileInput.value = '';
+      statusEl.textContent = "Pet cadastrado com sucesso nos desaparecidos!";
+
+      btn.disabled = false;
+      btn.textContent = "🚨 Publicar no Mural de Desaparecidos";
+
+      setTimeout(() => {
+        statusEl.textContent = '';
+      }, 2500);
+    }
+
+    // Inicialização Integrada
+    renderPolaroids();
+    initBannerCarousel();
+    initFirebasePetsSync();
+    initFirebaseMissingSync();
+    startMissingPetsSlider();
+    initFirebaseFinanceSync();
+  </script>
+</body>
+</html>
