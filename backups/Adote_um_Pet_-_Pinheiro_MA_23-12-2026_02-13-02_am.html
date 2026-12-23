@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Adote um Pet - Pinheiro/MA</title>
+  
+  <!-- Fonte arredondada estilo Animal Crossing / Cozy UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-warm: #fcf7ed;
+      --card-bg: #ffffff;
+      --mint: #38c8b4;
+      --coral: #ff7e79;
+      --coral-dark: #e66b66;
+      --brown-text: #4e4039;
+      --brown-light: #8a7971;
+      --sand-border: #ede4d3;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 6px 18px rgba(133, 110, 93, 0.08);
+      --shadow-button: 0 4px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #f1ebd9;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='%238a7971' opacity='0.08'%3E%3Cg transform='translate(16,16) rotate(-12)'%3E%3Cellipse cx='0' cy='4' rx='5' ry='4'/%3E%3Ccircle cx='-4.5' cy='-3' r='1.8'/%3E%3Ccircle cx='-1.5' cy='-5.5' r='1.8'/%3E%3Ccircle cx='2' cy='-5.5' r='1.8'/%3E%3Ccircle cx='5' cy='-3' r='1.8'/%3E%3C/g%3E%3Cg transform='translate(46,46) rotate(18)'%3E%3Cellipse cx='0' cy='4' rx='5' ry='4'/%3E%3Ccircle cx='-5' cy='-3' r='1.8'/%3E%3Ccircle cx='-2' cy='-5.5' r='1.8'/%3E%3Ccircle cx='1.5' cy='-5.5' r='1.8'/%3E%3Ccircle cx='4.5' cy='-3' r='1.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      color: var(--brown-text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* Moldura Celular */
+    .mobile-frame {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-warm);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='%238a7971' opacity='0.06'%3E%3Cg transform='translate(16,16) rotate(-12)'%3E%3Cellipse cx='0' cy='4' rx='5' ry='4'/%3E%3Ccircle cx='-4.5' cy='-3' r='1.8'/%3E%3Ccircle cx='-1.5' cy='-5.5' r='1.8'/%3E%3Ccircle cx='2' cy='-5.5' r='1.8'/%3E%3Ccircle cx='5' cy='-3' r='1.8'/%3E%3C/g%3E%3Cg transform='translate(46,46) rotate(18)'%3E%3Cellipse cx='0' cy='4' rx='5' ry='4'/%3E%3Ccircle cx='-5' cy='-3' r='1.8'/%3E%3Ccircle cx='-2' cy='-5.5' r='1.8'/%3E%3Ccircle cx='1.5' cy='-5.5' r='1.8'/%3E%3Ccircle cx='4.5' cy='-3' r='1.8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 35px rgba(78, 64, 57, 0.12);
+    }
+
+    /* Barra Superior com Relógio */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px 8px 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--brown-light);
+    }
+
+    /* Card "Adote um Pet" Harmônico */
+    /* Card "Adote um Pet" Harmônico */
+    .header-card-left {
+      align-self: flex-start;
+      margin: 8px 18px 8px 18px;
+      background: #ffffff;
+      border: 2px solid var(--sand-border);
+      border-radius: var(--radius-md);
+      padding: 6px 14px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.06);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .header-profile-img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      border: 1.5px solid var(--sand-border);
+    }
+    }
+
+    .header-card-left:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .header-card-left h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--brown-text);
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Botão Entrar no Grupo com Indicador Online */
+    .group-btn-container {
+      margin: 0 18px 14px 18px;
+    }
+
+    .group-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 2px solid var(--sand-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      text-decoration: none;
+      color: var(--brown-text);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.06);
+      transition: transform 0.1s ease;
+    }
+
+    .group-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .group-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .group-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .group-status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--brown-light);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #2ecc71;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+      70% { box-shadow: 0 0 0 6px rgba(46, 204, 113, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+    }
+
+    .group-badge-action {
+      background: #eef9f7;
+      color: var(--mint-dark);
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Conteúdo Principal */
+    .main-content {
+      flex: 1;
+      padding: 0 18px 20px 18px;
+      overflow-y: auto;
+    }
+
+    .page-section {
+      display: none;
+      animation: popIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Botão Sutil de Voltar */
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eee4d4;
+      color: var(--brown-text);
+      border: none;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
+      transition: all 0.1s ease;
+    }
+
+    .btn-back:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    /* Banner com Gatinhos */
+    .cozy-banner-container {
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 3px solid var(--sand-border);
+      box-shadow: var(--shadow-soft);
+      background: #ffffff;
+    }
+
+    .cozy-banner-img {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cozy-banner-caption {
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--brown-text);
+      text-align: center;
+      background: #fffdf9;
+    }
+
+    /* Grade 2x2 de Botões Quadrados */
+    .square-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .btn-square {
+      background: #ceaff9;
+      color: var(--brown-text);
+      border: none;
+      border-radius: var(--radius-md);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow-button);
+      transition: transform 0.1s ease;
+      gap: 8px;
+    }
+
+    .btn-square:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-square .icon {
+      font-size: 2.1rem;
+      line-height: 1;
+    }
+
+    .btn-square .label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Grade de Polaroids com Efeito Inclinado */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 12px;
+      margin-top: 14px;
+      padding-bottom: 10px;
+    }
+
+    .polaroid-card {
+      background: #ffffff;
+      padding: 10px 10px 14px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--sand-border);
+      box-shadow: 0 6px 14px rgba(133, 110, 93, 0.12);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .polaroid-card:nth-child(odd) {
+      transform: rotate(-2.2deg);
+    }
+
+    .polaroid-card:nth-child(even) {
+      transform: rotate(2.4deg);
+    }
+
+    .polaroid-card:nth-child(3n) {
+      transform: rotate(-1.5deg);
+    }
+
+    .polaroid-card:nth-child(4n) {
+      transform: rotate(1.8deg);
+    }
+
+    .polaroid-card:active {
+      transform: scale(0.97) rotate(0deg);
+      box-shadow: 0 2px 6px rgba(133, 110, 93, 0.15);
+    }
+
+    .polaroid-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: #f7efe4;
+    }
+
+    .polaroid-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--brown-text);
+      margin-top: 8px;
+    }
+
+    .polaroid-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--coral);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Cards e Containers */
+    .cozy-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 3px solid var(--sand-border);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-wide {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-button);
+      margin-bottom: 10px;
+    }
+
+    .btn-wide:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-coral {
+      background: var(--coral);
+      color: #ffffff;
+    }
+
+    .btn-mint {
+      background: var(--mint);
+      color: #ffffff;
+    }
+
+    /* Modal de Detalhes do Animal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(50, 40, 35, 0.6);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-warm);
+      border: 3px solid var(--sand-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 360px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      animation: popIn 0.2s ease-out;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--sand-border);
+      margin-bottom: 12px;
+    }
+
+    .modal-info-list {
+      background: #ffffff;
+      border: 2px solid var(--sand-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 12px 0 16px 0;
+    }
+
+    .modal-info-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--sand-border);
+      font-size: 0.88rem;
+    }
+
+    .modal-info-item:last-child {
+      border-bottom: none;
+    }
+
+    .modal-info-label {
+      font-weight: 700;
+      color: var(--brown-light);
+    }
+
+    .modal-info-val {
+      font-weight: 700;
+      color: var(--brown-text);
+      text-align: right;
+    }
+
+    /* Caixa Apoiar */
+    .pix-box {
+      background: #f8faf8;
+      border: 3px dashed var(--mint);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .qr-placeholder {
+      width: 140px;
+      height: 140px;
+      background: #ffffff;
+      border: 3px solid var(--sand-border);
+      border-radius: var(--radius-md);
+      margin: 10px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .pix-code-display {
+      background: #ffffff;
+      border: 2px solid var(--sand-border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--brown-text);
+      letter-spacing: 1px;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+
+    /* Transparência */
+    .transparency-balance {
+      background: #edfcf8;
+      border: 2px solid #b7ede1;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 2px dashed var(--sand-border);
+    }
+
+    .badge-in {
+      background: #def7ec;
+      color: #03543f;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-out {
+      background: #fde8e8;
+      color: #9b1c1c;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* Rodapé Estilo Cozy */
+    .cozy-footer {
+      text-align: center;
+      padding: 24px 18px 24px 18px;
+      font-size: 0.82rem;
+      color: var(--brown-light);
+      border-top: 2px dashed var(--sand-border);
+      margin-top: 10px;
+    }
+
+    .footer-paw {
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      opacity: 0.7;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: var(--brown-text);
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 1200;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mensagem Toast -->
+  <div id="toast" class="toast">Chave copiada com sucesso!</div>
+
+  <!-- MODAL DE INFORMAÇÕES DO ANIMAL (Ao Tocar no Polaroid) -->
+  <div id="petModal" class="modal-overlay" onclick="closeModalOnBg(event)">
+    <div class="modal-card">
+      <img id="modalImg" src="" alt="Pet" class="modal-img" />
+      <h2 id="modalName" style="font-size: 1.3rem; margin-bottom: 2px;"></h2>
+      <p id="modalCategory" style="font-size: 0.85rem; color: var(--brown-light);"></p>
+
+      <div class="modal-info-list">
+        <div class="modal-info-item">
+          <span class="modal-info-label">Sexo:</span>
+          <span class="modal-info-val" id="modalSex"></span>
+        </div>
+        <div class="modal-info-item">
+          <span class="modal-info-label">Idade:</span>
+          <span class="modal-info-val" id="modalAge"></span>
+        </div>
+        <div class="modal-info-item">
+          <span class="modal-info-label">Cor:</span>
+          <span class="modal-info-val" id="modalColor"></span>
+        </div>
+        <div class="modal-info-item">
+          <span class="modal-info-label">Temperamento:</span>
+          <span class="modal-info-val" id="modalTemperament"></span>
+        </div>
+      </div>
+
+      <button id="modalAdoptBtn" class="btn-wide btn-coral">
+        Adotar via WhatsApp
+      </button>
+
+      <button class="btn-wide" style="background:#ede4d3; color:var(--brown-text); margin-bottom:0;" onclick="closeModal()">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-frame">
+    <!-- Barra Superior -->
+    <div class="top-bar">
+      <span id="live-clock">10:26</span>
+      <span>Pinheiro/MA</span>
+    </div>
+
+    <!-- Card "Adote um Pet" Harmônico -->
+    <div class="header-card-left" onclick="goToPage('home')">
+      <img src="https://shscuqqqezibwkibhyix.supabase.co/storage/v1/object/public/site/245db3e6-e7d0-4360-a0cb-93ff0fbee58f.jpg" alt="Logo ONG" class="header-profile-img" />
+      <h1>Adote um Pet</h1>
+    </div>
+
+    <!-- Botão de Entrar no Grupo com Indicador Online -->
+    <div class="group-btn-container">
+      <a href="https://chat.whatsapp.com/99999999" target="_blank" class="group-btn">
+        <div class="group-info">
+          <span class="group-title">Entrar no Grupo</span>
+          <span class="group-status">
+            <span class="pulse-dot"></span>
+            Somos atualmente 336 Membros
+          </span>
+        </div>
+        <span class="group-badge-action">Participar</span>
+      </a>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- PÁGINA 1: INÍCIO (COM MURAL DE PETS INTEGRADO) -->
+      <section id="page-home" class="page-section active">
+
+        <!-- Banner com a imagem de gatinhos -->
+        <div class="cozy-banner-container">
+          <img 
+            src="https://cobasiblog.blob.core.windows.net/production-ofc/2021/08/Gato-abandonado-o-que-fazer-quando-encontrar-um-1.jpg.jpg" 
+            alt="Gatinho resgatado" 
+            class="cozy-banner-img" 
+          />
+          <div class="cozy-banner-caption">
+            "Cuidando de quem não tem voz em Pinheiro."
+          </div>
+        </div>
+
+        <!-- Grade 2x2 de Botões Quadrados -->
+        <div class="square-grid">
+          <button class="btn-square" onclick="scrollToPets()">
+            <svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 10.5c-2.3 0-4.5 1.5-4.5 3.5 0 2 2 3.5 4.5 3.5s4.5-1.5 4.5-3.5c0-2-2.2-3.5-4.5-3.5zm-5.5-2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm11 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-7.5-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+            </svg>
+            <span class="label">Quero Adotar</span>
+          </button>
+
+          <button class="btn-square" onclick="goToPage('donate')">
+            <svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span class="label">Apoiar</span>
+          </button>
+
+          <button class="btn-square" onclick="goToPage('transparency')">
+            <svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+            </svg>
+            <span class="label">Contas</span>
+          </button>
+
+          <button class="btn-square" onclick="goToPage('contact')">
+            <svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+            <span class="label">Contato</span>
+          </button>
+        </div>
+
+        <!-- MURAL DE PETS DISPONÍVEIS -->
+        <div id="mural-pets" style="text-align: center; margin-top: 10px; scroll-margin-top: 14px;">
+          <h2 style="font-size: 1.25rem;">Amiguinhos para Adoção</h2>
+          <p style="font-size: 0.82rem; color: var(--brown-light);">Toque na foto para ver todos os detalhes</p>
+        </div>
+
+        <!-- Grade de Fotos Polaroid (Inclinadas) -->
+        <div class="polaroid-grid" id="polaroidGrid">
+          <!-- Os 6 animais são renderizados automaticamente via JavaScript -->
+        </div>
+
+        <!-- SEÇÃO: SOBRE O PROJETO (INFORMAÇÕES DO DOCUMENTO/PDF) -->
+        <div class="cozy-card" style="margin-top: 26px;">
+          <h3 style="font-size: 1.15rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            Sobre Nossa Causa
+          </h3>
+          <p style="font-size: 0.88rem; line-height: 1.5; color: var(--brown-text); margin-bottom: 10px;">
+            Somos um coletivo de <strong>protetores voluntários em Pinheiro (Maranhão)</strong>. Não possuímos apoio governamental fixo nem fins lucrativos; tudo nasce da união da nossa comunidade para salvar vidas.
+          </p>
+          <div style="background: #fffdf9; border: 2px dashed var(--sand-border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 10px; font-size: 0.84rem; line-height: 1.45; color: var(--brown-text);">
+            <strong>Nossas Ações:</strong> Resgate de animais abandonados ou feridos, custeio de mutirões de castração, vacinação, organização de lares temporários e fornecimento de ração para animais comunitários e famílias carentes.
+          </div>
+          <p style="font-size: 0.84rem; line-height: 1.45; color: var(--brown-light);">
+            Nosso compromisso é com o acolhimento, a posse responsável e a <strong>transparência total</strong>: cada centavo arrecadado é revertido com carinho para o bem-estar animal.
+          </p>
+        </div>
+
+      </section>
+
+      <!-- PÁGINA 2: APOIAR / DOAÇÃO -->
+      <section id="page-donate" class="page-section">
+        <button class="btn-back" onclick="goToPage('home')">← Voltar ao Início</button>
+
+        <div class="pix-box">
+          <span style="font-size:0.75rem; font-weight:700; color:var(--mint-dark); background:#e3f7f2; padding:4px 10px; border-radius:12px;">Gesto de Carinho</span>
+          <h2 style="font-size: 1.2rem; margin: 8px 0 4px 0;">Apoie Nossos Resgatados</h2>
+          <p style="font-size: 0.85rem; color: var(--brown-light);">
+            Cada pequena contribuição se transforma em um pratinho cheio de ração, vacinas e dignidade.
+          </p>
+
+          <div class="qr-placeholder">
+            <svg width="105" height="105" viewBox="0 0 100 100" style="shape-rendering: crispEdges;">
+              <path fill="#4e4039" d="M0,0 h30 v30 h-30 z M40,0 h20 v10 h-20 z M70,0 h30 v30 h-30 z M10,10 h10 v10 h-10 z M80,10 h10 v10 h-10 z M0,40 h10 v20 h-10 z M20,40 h20 v10 h-20 z M50,40 h10 v10 h-10 z M70,40 h20 v20 h-20 z M0,70 h30 v30 h-30 z M10,80 h10 v10 h-10 z M40,70 h10 v30 h-10 z M60,60 h10 v20 h-10 z M80,80 h20 v20 h-20 z"/>
+            </svg>
+            <span style="font-size: 0.65rem; font-weight: 700; color: var(--brown-light); margin-top: 4px;">Exemplo de QR Code</span>
+          </div>
+
+          <div class="pix-code-display" id="pixKey">9999999</div>
+
+          <button class="btn-wide btn-mint" onclick="copyPix()">
+            Copiar Chave Pix
+          </button>
+        </div>
+
+        <div class="cozy-card">
+          <h3 style="font-size: 1rem; margin-bottom: 8px;">Doação de Itens</h3>
+          <p style="font-size: 0.85rem; color: var(--brown-light); line-height: 1.4; margin-bottom: 12px;">
+            Recebemos com muito carinho sacos de ração (filhote/adulto), vermífugos, caixas de transporte e tapetes higiênicos.
+          </p>
+          <button class="btn-wide btn-coral" onclick="contactWhatsApp('Olá! Gostaria de combinar a entrega de doações de ração/materiais!')">
+            Combinar Entrega por WhatsApp
+          </button>
+        </div>
+      </section>
+
+      <!-- PÁGINA 3: TRANSPARÊNCIA -->
+      <section id="page-transparency" class="page-section">
+        <button class="btn-back" onclick="goToPage('home')">← Voltar ao Início</button>
+
+        <div class="cozy-card">
+          <h2 style="font-size: 1.15rem; margin-bottom: 4px;">Prestação de Contas</h2>
+          <p style="font-size: 0.85rem; color: var(--brown-light); margin-bottom: 12px;">
+            Transparência com cada real doado pela comunidade.
+          </p>
+
+          <div class="transparency-balance">
+            <span style="font-size: 0.75rem; font-weight: 700; color: var(--mint-dark); text-transform: uppercase;">Saldo Atual</span>
+            <div style="font-size: 1.5rem; font-weight: 700; color: var(--brown-text); margin-top: 2px;">R$ 430,00</div>
+          </div>
+
+          <div style="margin-top: 10px;">
+            <div class="history-item">
+              <div>
+                <strong style="font-size: 0.88rem; display: block;">Doações Recebidas</strong>
+                <span style="font-size: 0.75rem; color: var(--brown-light);">Apoio comunitário</span>
+              </div>
+              <span class="badge-in">+ R$ 250,00</span>
+            </div>
+
+            <div class="history-item">
+              <div>
+                <strong style="font-size: 0.88rem; display: block;">Ração Especial</strong>
+                <span style="font-size: 0.75rem; color: var(--brown-light);">Alimentação resgatados</span>
+              </div>
+              <span class="badge-out">- R$ 180,00</span>
+            </div>
+
+            <div class="history-item">
+              <div>
+                <strong style="font-size: 0.88rem; display: block;">Vermífugos e Vacinas</strong>
+                <span style="font-size: 0.75rem; color: var(--brown-light);">Veterinário parceiro</span>
+              </div>
+              <span class="badge-out">- R$ 90,00</span>
+            </div>
+          </div>
+
+          <p style="font-size: 0.75rem; color: var(--brown-light); text-align: center; margin-top: 14px;">
+            * Todas as notas fiscais e comprovantes são arquivados com o grupo.
+          </p>
+        </div>
+      </section>
+
+      <!-- PÁGINA 4: CONTATO -->
+      <section id="page-contact" class="page-section">
+        <button class="btn-back" onclick="goToPage('home')">← Voltar ao Início</button>
+
+        <div class="cozy-card">
+          <h2 style="font-size: 1.2rem; margin-bottom: 8px;">Fale com a Gente</h2>
+          <p style="font-size: 0.85rem; color: var(--brown-light); margin-bottom: 16px;">
+            Dúvidas sobre adoção, ofertas de lar temporário ou voluntariado:
+          </p>
+
+          <button class="btn-wide btn-mint" onclick="contactWhatsApp('Olá! Vim pelo site Adote um Pet e gostaria de conversar.')">
+            WhatsApp Oficial
+          </button>
+
+          <button class="btn-wide btn-coral" onclick="contactWhatsApp('Olá! Preciso de orientação sobre uma denúncia em Pinheiro.')">
+            Informar Maus-tratos
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- RODAPÉ COM 2026 E HKGAMESSTUDIO -->
+    <footer class="cozy-footer">
+      <p>© 2026 <strong>Adote um Pet</strong> • Pinheiro - MA</p>
+      <p style="margin-top: 4px; font-size: 0.75rem;">
+        Desenvolvido com carinho por <strong>HKGamesStudio</strong>
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    const WHATSAPP_NUMBER = "559881045367";
+    const PIX_CODE = "9999999";
+
+    // Dados reais dos animais das fotos enviadas
+    const petsData = [
+      {
+        name: "Mingau",
+        category: "Gatinho para Adoção",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQh2QnL3yPnvUCmcxFRUhQ0Tfrp1ookL9v7TCtXahuGDxF9WLR1KgiMWno4&s=10",
+        sex: "Macho",
+        age: "5 meses",
+        color: "Rajadinho Cinza",
+        temperament: "Curioso, brincalhão e supercarinhoso"
+      },
+      {
+        name: "Luna",
+        category: "Gatinha para Adoção",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIjsqw_djRarWN_R0Ge7fdwS2rfUPUG_UGqjiBWKOnhSWkUdBw8Q7Xk86q&s=10",
+        sex: "Fêmea",
+        age: "1 ano",
+        color: "Branca e Preta (Frajolinha)",
+        temperament: "Tranquila, dócil e adora colo"
+      },
+      {
+        name: "Amora",
+        category: "Gatinha para Adoção",
+        img: "https://www.petz.com.br/blog/wp-content/uploads/2021/06/gatos-resgatados.jpg",
+        sex: "Fêmea",
+        age: "8 meses",
+        color: "Tricolor / Escaminha",
+        temperament: "Afetuosa, companheira e sociável"
+      },
+      {
+        name: "Paçoca",
+        category: "Gatinho para Adoção",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwZJfjtwPztl0jgYJq8eQYfEeipCqyn3y1hlFzKZAqR1vD7vRKWsxYjKzC&s=10",
+        sex: "Macho",
+        age: "1 ano",
+        color: "Laranja Rajado",
+        temperament: "Ronronador, alegre e companheiro"
+      },
+      {
+        name: "Floquinho",
+        category: "Gatinho para Adoção",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrEGA7H42om4H2inp20yLmeVQ-L_GbGnCFsTA8kSuouNG2vamTLk8Tb25y&s=10",
+        sex: "Macho",
+        age: "4 meses",
+        color: "Branco Neve",
+        temperament: "Calmo, meigo e muito carinhoso"
+      },
+      {
+        name: "Pipoca",
+        category: "Cãozinho para Adoção",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRdrl_BAgvJJ_24QeR4LZH2lh2vD0Ld5I9Q3Y5PHlZqUXB8xuc-BbFd7y0&s=10",
+        sex: "Macho",
+        age: "2 anos",
+        color: "Caramelo Dourado",
+        temperament: "Dócil, protetor e adora passear"
+      }
+    ];
+
+    // 1. Renderizar os Polaroids na tela inicial
+    function renderPolaroids() {
+      const grid = document.getElementById('polaroidGrid');
+      grid.innerHTML = '';
+
+      petsData.forEach((pet, index) => {
+        const card = document.createElement('div');
+        card.className = 'polaroid-card';
+        card.onclick = () => openPetModal(index);
+
+        card.innerHTML = `
+          <img src="${pet.img}" alt="${pet.name}" class="polaroid-img" loading="lazy" />
+          <div class="polaroid-name">${pet.name}</div>
+          <span class="polaroid-badge">Ver detalhes</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // 2. Rolar suavemente até o mural de pets
+    function scrollToPets() {
+      goToPage('home');
+      setTimeout(() => {
+        const mural = document.getElementById('mural-pets');
+        if (mural) {
+          mural.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 50);
+    }
+
+    // 3. Abrir e Fechar Modal com Informações Detalhadas
+    function openPetModal(index) {
+      const pet = petsData[index];
+      document.getElementById('modalImg').src = pet.img;
+      document.getElementById('modalName').textContent = pet.name;
+      document.getElementById('modalCategory').textContent = pet.category;
+      document.getElementById('modalSex').textContent = pet.sex;
+      document.getElementById('modalAge').textContent = pet.age;
+      document.getElementById('modalColor').textContent = pet.color;
+      document.getElementById('modalTemperament').textContent = pet.temperament;
+
+      const adoptBtn = document.getElementById('modalAdoptBtn');
+      adoptBtn.onclick = () => {
+        contactWhatsApp(`Olá! Tenho muito interesse em adotar o(a) ${pet.name}! Vi a foto dele(a) no site.`);
+      };
+
+      document.getElementById('petModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('petModal').classList.remove('active');
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === 'petModal') {
+        closeModal();
+      }
+    }
+
+    // 4. Navegação entre páginas
+    function goToPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+
+      const activeSection = document.getElementById('page-' + pageId);
+      if (activeSection) {
+        activeSection.classList.add('active');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 5. Copiar Chave Pix
+    function copyPix() {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(PIX_CODE).then(showToast);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = PIX_CODE;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          showToast();
+        } catch (err) {
+          alert("Chave Pix: " + PIX_CODE);
+        }
+        document.body.removeChild(textArea);
+      }
+    }
+
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+
+    // 6. WhatsApp com mensagem dinâmica
+    function contactWhatsApp(message) {
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank');
+    }
+
+    // 7. Relógio dinâmico
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('live-clock').textContent = `${hours}:${minutes}`;
+    }
+
+    // Inicialização
+    setInterval(updateClock, 1000);
+    updateClock();
+    renderPolaroids();
+  </script>
+</body>
+</html>
